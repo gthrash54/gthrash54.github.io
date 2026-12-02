@@ -1,5 +1,6 @@
 ---
 title: Chill-o-Meter
+thumbnail: /commonplace/media/chill-thumb.webp
 summary: "I used the warmth of my fingertip to light a row of three red LEDs."
 type: note
 topics: [arduino]

@@ -433,6 +433,8 @@ def post_card(p: Post) -> str:
 
 def entry_card(e: cp.Entry) -> str:
     """A commonplace entry as a stacked item: its type and month, its title and its summary."""
+    if e.thumbnail:
+        return cp.photo_entry(e)
     return card(f"{cp.type_label(e.types)} • {cp.short_date(e.added)}", e.title, e.url, html.escape(e.summary))
 
 

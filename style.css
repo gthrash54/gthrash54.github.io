@@ -214,6 +214,16 @@ math[display="block"] { margin: .9rem 0; overflow-x: auto; overflow-y: hidden; }
 
 
 .bench-film { margin: 1.4rem 0 1.7rem; }
+.photo-entry {
+  display: grid; grid-template-columns: clamp(6rem, 26vw, 12rem) minmax(0, 1fr);
+  align-items: center; gap: clamp(.85rem, 3vw, 1.5rem);
+  padding: 1rem 0; border-bottom: 1px solid var(--hair); color: var(--ink); text-decoration: none;
+}
+.photo-entry img { display: block; width: 100%; height: auto; }
+.photo-entry-copy { display: grid; gap: .2rem; color: var(--ink-2); font-size: 1rem; line-height: 1.35; }
+.photo-entry-date { color: var(--ink-3); font-variant-caps: all-small-caps; letter-spacing: .06em; }
+.photo-entry strong { color: var(--ink); font-size: 1.25rem; line-height: 1.15; }
+.photo-entry:hover strong, .photo-entry:focus-visible strong { color: var(--green); text-decoration: underline; }
 .bench-film video { display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; object-position:50% 53%; background:#18201f; }
 .bench-gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.75rem,2vw,1.25rem); margin:1.6rem 0 2rem; }
 .bench-gallery figure {margin:0;}

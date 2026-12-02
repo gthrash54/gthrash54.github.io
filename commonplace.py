@@ -17,6 +17,7 @@ Entry front matter:
     topics: [signal-processing]      topic slugs from commonplace/index.md
     added: 2027-01-12
     updated: 2027-02-03              optional
+    thumbnail: /commonplace/media/example-thumb.webp   optional image for entry listings
 
 Pages: /commonplace/ (the topic directory) and one page per topic, /commonplace/topics/<slug>/, are
 always built; a topic with no entries says "Coming soon.". Entry pages, reading-path pages and the feed
@@ -85,6 +86,7 @@ class Entry:
     updated: dt.date | None
     source: Path
     draft: bool = False
+    thumbnail: str = ""
 
     @property
     def url(self) -> str:
@@ -213,7 +215,7 @@ def make_entry(slug: str, meta: Meta, source: Path, draft: bool = False) -> Entr
     return Entry(slug=slug, title=str(meta["title"]), summary=str(meta["summary"]),
                  types=tuple(as_list(meta["type"])), topics=tuple(as_list(meta["topics"])),
                  added=to_date(meta["added"]), updated=to_date(meta.get("updated", "")),
-                 source=source, draft=draft)
+                 source=source, draft=draft, thumbnail=str(meta.get("thumbnail") or ""))
 
 
 def parse_config(meta: Meta) -> tuple[tuple[Topic, ...], tuple[Trail, ...]]:
@@ -260,8 +262,20 @@ def related(entry: Entry, entries: tuple[Entry, ...], n: int = RELATED_MAX) -> l
 
 # ---------- HTML -------------------------------------------------------------------------------
 
+def photo_entry(e: Entry) -> str:
+    """One link for an entry's thumbnail, title and summary."""
+    title = html.escape(e.title)
+    return (f'<a class="photo-entry" href="{e.url}" aria-label="{title}">'
+            f'<img src="{html.escape(e.thumbnail)}" alt="" width="480" height="360" loading="lazy">'
+            f'<span class="photo-entry-copy"><span class="photo-entry-date">'
+            f'{type_label(e.types)} • {short_date(e.added)}</span>'
+            f'<strong>{title}</strong><span>{html.escape(e.summary)}</span></span></a>')
+
+
 def entry_row(e: Entry) -> str:
     """An index line: month on the left, title and type on the right."""
+    if e.thumbnail:
+        return photo_entry(e)
     return (f'<div class="entry"><p>{short_date(e.added)}</p>'
             f'<p><a href="{e.url}">{html.escape(e.title)}</a></p>'
             f'<p class="kind">{type_label(e.types)}</p></div>')

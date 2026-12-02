@@ -1,5 +1,6 @@
 ---
 title: Spaceship Interface
+thumbnail: /commonplace/media/spaceship-thumb.webp
 summary: "One pushbutton switches three LEDs between a steady green light and a pair of alternating reds."
 type: note
 topics: [arduino]
