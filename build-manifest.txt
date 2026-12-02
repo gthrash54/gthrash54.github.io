@@ -1,6 +1,10 @@
 404.html
 about/index.html
+commonplace/chill-o-meter/index.html
+commonplace/feed.xml
 commonplace/index.html
+commonplace/spaceship-interface/index.html
+commonplace/topics/arduino/index.html
 commonplace/topics/basal-ganglia/index.html
 commonplace/topics/brain-states/index.html
 commonplace/topics/dbs-mechanisms/index.html

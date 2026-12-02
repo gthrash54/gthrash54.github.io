@@ -28,6 +28,8 @@ topics:
   - slug: foundations
     title: Foundations
     vault: "09 - Foundations"
+  - slug: arduino
+    title: Arduino
 # Reading paths: entries meant to be read in order. Each entry must already exist.
 #   - slug: reading-a-power-spectrum
 #     title: Reading a Power Spectrum

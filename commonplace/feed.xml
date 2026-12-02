@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>Garrett W. Thrash: Commonplace</title>
+    <link>https://garrettthrash.com/commonplace/</link>
+    <description>Commonplace by Garrett W. Thrash.</description>
+    <atom:link href="https://garrettthrash.com/commonplace/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Chill-o-Meter</title>
+      <link>https://garrettthrash.com/commonplace/chill-o-meter/</link>
+      <guid isPermaLink="true">https://garrettthrash.com/commonplace/chill-o-meter/</guid>
+      <description>I used the warmth of my fingertip to light a row of three red LEDs.</description>
+      <pubDate>Wed, 02 Dec 2026 12:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>Spaceship Interface</title>
+      <link>https://garrettthrash.com/commonplace/spaceship-interface/</link>
+      <guid isPermaLink="true">https://garrettthrash.com/commonplace/spaceship-interface/</guid>
+      <description>One pushbutton switches three LEDs between a steady green light and a pair of alternating reds.</description>
+      <pubDate>Wed, 02 Dec 2026 12:00:00 +0000</pubDate>
+    </item>
+  </channel>
+</rss>
