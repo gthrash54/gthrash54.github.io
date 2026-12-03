@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>Garrett W. Thrash: Writing</title>
+    <link>https://garrettthrash.com/writing/</link>
+    <description>Writing by Garrett W. Thrash.</description>
+    <atom:link href="https://garrettthrash.com/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>The Tortilla Gap: Why Folic Acid Fortification Still Skips the Grain Many Latina Mothers Eat</title>
+      <link>https://opmed.doximity.com/articles/the-tortilla-gap-why-folic-acid-fortification-still-skips-the-grain-many-latina-mothers-eat</link>
+      <guid isPermaLink="true">https://opmed.doximity.com/articles/the-tortilla-gap-why-folic-acid-fortification-still-skips-the-grain-many-latina-mothers-eat</guid>
+      <description>Folic acid fortification cut neural tube defects by about a quarter to a third, but it left out corn masa, a staple for many Hispanic families. Alabama and California now require it. The FDA should extend it to masa made by the wet process and make it mandatory.</description>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

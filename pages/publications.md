@@ -30,7 +30,9 @@ Additional first- and co-authored manuscripts are in preparation, including work
 
 ## Editorials and Non-Peer-Reviewed Writing
 
-Narrative essays and op-eds in preparation as a Doximity Op-Med Medical Writing Fellow (2026–2027); first pieces forthcoming.
+::: refs
+- **Thrash GW**. The tortilla gap: why folic acid fortification still skips the grain many Latina mothers eat. *Op-Med (Doximity)*. December 1, 2026. [Read on Op-Med](https://opmed.doximity.com/articles/the-tortilla-gap-why-folic-acid-fortification-still-skips-the-grain-many-latina-mothers-eat).
+:::
 
 ## Abstracts and Posters {#posters}
 

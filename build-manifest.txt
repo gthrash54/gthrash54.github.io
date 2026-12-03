@@ -13,6 +13,7 @@ commonplace/topics/machine-learning/index.html
 commonplace/topics/oscillations/index.html
 commonplace/topics/signal-processing/index.html
 commonplace/topics/statistics/index.html
+feed.xml
 index.html
 projects/ai-evidence-screening/index.html
 projects/ai-infrastructure/index.html
