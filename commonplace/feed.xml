@@ -6,6 +6,13 @@
     <description>Commonplace by Garrett W. Thrash.</description>
     <atom:link href="https://garrettthrash.com/commonplace/feed.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>Color Mixing Lamp</title>
+      <link>https://garrettthrash.com/commonplace/color-mixing-lamp/</link>
+      <guid isPermaLink="true">https://garrettthrash.com/commonplace/color-mixing-lamp/</guid>
+      <description>Three light sensors set the red, green, and blue channels of one LED.</description>
+      <pubDate>Thu, 03 Dec 2026 12:00:00 +0000</pubDate>
+    </item>
+    <item>
       <title>Chill-o-Meter</title>
       <link>https://garrettthrash.com/commonplace/chill-o-meter/</link>
       <guid isPermaLink="true">https://garrettthrash.com/commonplace/chill-o-meter/</guid>

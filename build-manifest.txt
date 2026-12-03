@@ -1,6 +1,7 @@
 404.html
 about/index.html
 commonplace/chill-o-meter/index.html
+commonplace/color-mixing-lamp/index.html
 commonplace/feed.xml
 commonplace/index.html
 commonplace/spaceship-interface/index.html
