@@ -759,5 +759,160 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn("/commonplace/fixture-d/", outputs["index.html"])
 
 
+SNIPPET_ENTRY = ("---\ntitle: Band power\nsummary: One sentence.\ntype: code\ntopics: [signal-processing]\n"
+                 "added: 2027-01-12\ndata:\n  source: open\n  name: Fixture data\n  url: https://example.org/data\n"
+                 "  license: CC0-1.0\n---\n\n## The question\n\nText.\n\n"
+                 "![Caption](/commonplace/snippets/band-power/band-power.png){.snippet-figure}\n\n<!-- snippet:code -->\n")
+SNIPPET_CODE = 'x = "a < b"  # comment\nprint(x)\n'
+
+
+def write_snippet(folder: Path, slug: str = "band-power", code: str = SNIPPET_CODE, figure: bool = True) -> None:
+    """A snippet folder holding <slug>.py and, unless figure is False, a stand-in <slug>.png."""
+    (folder / slug).mkdir(parents=True)
+    (folder / slug / f"{slug}.py").write_text(code)
+    if figure:
+        (folder / slug / f"{slug}.png").write_bytes(build.PNG_SIGNATURE + b"rest of a PNG")
+
+
+@unittest.skipUnless(shutil.which("pandoc"), "needs pandoc")
+class SnippetBuildTests(unittest.TestCase):
+    def test_published_snippet_renders_credit_link_and_highlighted_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dirs = make_book(Path(tmp), {"band-power": SNIPPET_ENTRY})
+            write_snippet(dirs[0] / "snippets")
+            book = build.read_book(False, *dirs)
+            entry = book.entries[0]
+            self.assertEqual(entry.snippet, dirs[0] / "snippets" / "band-power")
+            body = build.entry_body(entry, book, FAKE_PUBS)
+        self.assertNotIn("snippet:code", body)
+        self.assertIn('Data: <a href="https://example.org/data">Fixture data</a> (CC0-1.0).', body)
+        self.assertIn('<span class="co"># comment</span>', body)
+        self.assertIn("&quot;a &lt; b&quot;", body)            # the code is escaped, not injected
+        self.assertIn('download="band-power.py"', body)
+
+    def test_unfinished_published_snippet_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dirs = make_book(Path(tmp), {"band-power": SNIPPET_ENTRY.replace("  license: CC0-1.0\n", "")})
+            write_snippet(dirs[0] / "snippets", code="f = 'uh3021.h5'\n", figure=False)
+            with self.assertRaises(build.BuildError) as caught:
+                build.read_book(False, *dirs)
+        for expected in ("`data.license` is required", "study ID", "no figure band-power.png"):
+            self.assertIn(expected, str(caught.exception))
+
+    def test_unfinished_draft_snippet_only_warns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dirs = make_book(Path(tmp), {}, {"band-power": SNIPPET_ENTRY.replace("  license: CC0-1.0\n", "")})
+            write_snippet(dirs[2] / "snippets", figure=False)
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                book = build.read_book(True, *dirs)
+        self.assertTrue(book.entries[0].draft)
+        self.assertIn("`data.license` is required", err.getvalue())
+        self.assertIn("no figure", err.getvalue())
+
+    def test_token_without_code_file_stops_even_a_draft(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dirs = make_book(Path(tmp), {}, {"band-power": SNIPPET_ENTRY})
+            with self.assertRaises(build.BuildError) as caught:
+                build.read_book(True, *dirs)
+        self.assertIn("band-power.py", str(caught.exception))
+
+    def test_orphaned_published_folder_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dirs = make_book(Path(tmp), {"band-power": SNIPPET_ENTRY.replace("<!-- snippet:code -->", "")})
+            write_snippet(dirs[0] / "snippets")                       # the entry lost its token
+            with self.assertRaises(build.BuildError) as caught:
+                build.read_book(False, *dirs)
+        self.assertIn("snippets/band-power has no published entry", str(caught.exception))
+
+    def test_links_and_fake_figures_are_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "band-power"
+            write_snippet(Path(tmp), figure=False)
+            (folder / "band-power.png").write_bytes(b"\x89HDF\r\n")    # a recording renamed .png
+            (Path(tmp) / "secret.csv").write_text("x")
+            (folder / "band-power-data.csv").symlink_to(Path(tmp) / "secret.csv")
+            meta = {"type": "code", "data": {"source": "own", "name": "n"}}
+            problems = " ".join(build.snippet_folder_problems(folder, "band-power", meta, "Text."))
+        self.assertIn("band-power.png is not a PNG image", problems)
+        self.assertIn("band-power-data.csv is a link", problems)
+
+    def test_spaced_token_is_found_and_a_fenced_one_is_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            spaced = SNIPPET_ENTRY.replace("<!-- snippet:code -->", "<!--  snippet:code -->")
+            dirs = make_book(Path(tmp), {"band-power": spaced, "example": entry_source(
+                "Example", "2027-01-01", body="```\n<!-- snippet:code -->\n```")})
+            write_snippet(dirs[0] / "snippets")
+            book = build.read_book(False, *dirs)
+            by_slug = {e.slug: e for e in book.entries}
+            self.assertIsNone(by_slug["example"].snippet)
+            self.assertIn("Download band-power.py", build.entry_body(by_slug["band-power"], book, FAKE_PUBS))
+
+    def test_snippet_ids_do_not_clash_with_the_text_code_blocks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dirs = make_book(Path(tmp), {"band-power": SNIPPET_ENTRY.replace("Text.", "```python\ny = 2\n```")})
+            write_snippet(dirs[0] / "snippets")
+            book = build.read_book(False, *dirs)
+            body = build.entry_body(book.entries[0], book, FAKE_PUBS)
+        ids = re.findall(r' id="([^"]+)"', body)
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn("snippet-cb1", ids)
+
+    def test_a_draft_does_not_vouch_for_a_published_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dirs = make_book(Path(tmp), {}, {"band-power": SNIPPET_ENTRY})
+            write_snippet(dirs[0] / "snippets")                       # published entry deleted, folder left
+            write_snippet(dirs[2] / "snippets")
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(build.BuildError) as caught:
+                build.read_book(True, *dirs)
+        self.assertIn("has no published entry", str(caught.exception))
+
+    def test_linked_folder_wrong_file_contents_and_png_metadata_are_refused(self):
+        meta = {"type": "code", "data": {"source": "own", "name": "n"}}
+        text = "![C](/commonplace/snippets/band-power/band-power.png)"
+        with tempfile.TemporaryDirectory() as tmp:
+            real = Path(tmp) / "elsewhere"
+            write_snippet(real)
+            (Path(tmp) / "snippets").mkdir()
+            (Path(tmp) / "snippets" / "band-power").symlink_to(real / "band-power")
+            self.assertIn("is a link", build.snippet_folder_problems(Path(tmp) / "snippets" / "band-power",
+                                                                       "band-power", meta, text)[0])
+            folder = real / "band-power"
+            (folder / "band-power-data.csv").write_bytes(b"\x89HDF\r\n\x1a\n\xff\xfe")   # a recording renamed .csv
+            (folder / "band-power-data.npy").write_bytes(b"not numpy")
+            chunk = b"Title\0Recording uh3021"
+            text_chunk = len(chunk).to_bytes(4, "big") + b"tEXt" + chunk + b"\0\0\0\0"
+            (folder / "band-power.png").write_bytes(build.PNG_SIGNATURE + text_chunk)
+            problems = " ".join(build.snippet_folder_problems(folder, "band-power", meta, text))
+        for expected in ("band-power-data.csv is not text", "band-power-data.npy is not a .npy file",
+                         "band-power.png metadata: uh3021"):
+            self.assertIn(expected, problems)
+
+    def test_highlight_survives_backticks_in_the_code(self):
+        html_out = build.highlight('s = "```"\n')
+        self.assertIn("```", html_out)
+        self.assertIn('class="sourceCode python"', html_out)
+
+
+class SnippetPreviewTests(unittest.TestCase):
+    def test_preview_serves_draft_snippets_at_their_published_address(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            drafts = Path(tmp) / "drafts"
+            snippets = drafts / "commonplace" / "snippets"
+            write_snippet(snippets)
+            write_snippet(snippets, slug="orphan")                     # no draft entry
+            (drafts / "commonplace" / "band-power.md").write_text("Text.\n\n<!-- snippet:code -->\n")
+            write_snippet(snippets, slug="tokenless")                   # its draft entry has no token
+            (drafts / "commonplace" / "tokenless.md").write_text("Text.\n")
+            (snippets / "band-power" / "raw.h5").write_text("x")       # not a name that may be published
+            (snippets / "band-power" / "cache").mkdir()
+            (snippets / "band-power" / "cache" / "raw.h5").write_text("x")
+            (snippets / "band-power" / "link.csv").symlink_to(Path(tmp) / "elsewhere.csv")
+            build.write_preview({"index.html": "x"}, drafts / "_site", drafts)
+            copied = drafts / "_site" / "commonplace" / "snippets"
+            self.assertEqual(sorted(p.name for p in copied.iterdir()), ["band-power"])
+            self.assertEqual(sorted(p.name for p in (copied / "band-power").iterdir()), ["band-power.png", "band-power.py"])
+            self.assertTrue((snippets / "band-power" / "band-power.py").exists())   # copied, not moved
+
+
 if __name__ == "__main__":
     unittest.main()

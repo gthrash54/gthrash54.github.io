@@ -238,5 +238,149 @@ class CodeTests(unittest.TestCase):
         self.assertTrue(any("added" in p for p in cp.entry_problems("t", meta, {"t"})))
 
 
+OPEN = {"source": "open", "name": "Fixture dataset, channel 1", "url": "https://example.org/x", "license": "CC0-1.0"}
+SNIPPET_META = {**META, "type": "code", "data": OPEN}
+
+
+class SnippetDataTests(unittest.TestCase):
+    def test_complete_blocks_pass(self):
+        self.assertEqual(cp.data_problems({"data": OPEN}), [])
+        self.assertEqual(cp.data_problems({"data": {"source": "own", "name": "My pulse, finger sensor"}}), [])
+        self.assertEqual(cp.data_problems({"data": {"source": "walker-lab", "name": "n",
+                                                    "permission": "Walker, email 2027-01-05"}}), [])
+
+    def test_missing_block_or_unknown_source_is_refused(self):
+        self.assertIn("needs a `data` block", cp.data_problems({})[0])
+        self.assertIn("got 'lab'", cp.data_problems({"data": {"source": "lab", "name": "n"}})[0])
+
+    def test_each_missing_field_is_named(self):
+        problems = cp.data_problems({"data": {"source": "open", "name": "n", "url": " ", "license": ""}})
+        self.assertEqual(problems, ["`data.url` is required for open data", "`data.license` is required for open data"])
+
+    def test_lab_data_needs_written_permission(self):
+        self.assertEqual(cp.data_problems({"data": {"source": "walker-lab", "name": "n"}}),
+                         ["`data.permission` is required for walker-lab data"])
+
+    def test_plain_http_url_is_refused(self):
+        self.assertIn("https://", cp.data_problems({"data": {**OPEN, "url": "http://x.org"}})[0])
+
+
+class SnippetPrivacyTests(unittest.TestCase):
+    def test_study_ids_of_every_cohort_format_are_caught(self):
+        for text in ("Recorded in uh3021.", "path = 'UG3003_increment1.h5'", "sub_uh3021", "sessionuh3021_block.h5",
+                     "UG-3003", "dlpfc045_rest.vhdr", "BPP012.vhdr", "pp_12", "SEP-07", "tmscs12", "u&#104;3021"):
+            self.assertIn("study ID", " ".join(cp.privacy_problems(text, False)), text)
+
+    def test_dataset_ids_and_ordinary_words_pass(self):
+        for text in ("OpenNeuro ds003029", "fs = 1000", "x2024", "5 or 10 Hz", "color10", "for10", "pp1"):
+            self.assertEqual(cp.privacy_problems(text, True), [], text)
+
+    def test_not_ids_clears_condition_names_but_never_uh_or_ug_ids(self):
+        self.assertEqual(cp.privacy_problems("burst10 and pp10", False, ("burst10", "PP10")), [])
+        self.assertIn("uh3021", cp.privacy_problems("uh3021", False, ("uh3021",))[0])
+
+    def test_local_paths_fail_only_in_code(self):
+        for path in ("/home/gwt/x.h5", "/Users/g/x", "C:\\Users\\g", 'r"C:/Users/g"', '"C:\\\\Users\\\\g"',
+                     "~/DBS Data/x", "Dropbox/PhD"):
+            self.assertIn("path on this computer", " ".join(cp.privacy_problems(path, True)), path)
+        self.assertEqual(cp.privacy_problems("I keep notes in Dropbox.", False), [])
+
+
+class SnippetProblemTests(unittest.TestCase):
+    FILES = {"band-power.py": 900, "band-power.png": 80_000}
+
+    FIGURE = "![C](/commonplace/snippets/band-power/band-power.png)"
+
+    def problems(self, meta=None, text=FIGURE, code="x = 1\n", files=None):
+        return cp.snippet_problems("band-power", meta or SNIPPET_META, text, code, self.FILES if files is None else files)
+
+    def test_finished_snippet_passes(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_missing_figure_says_how_to_make_it(self):
+        self.assertIn("tools/snippet.py run band-power", " ".join(self.problems(files={"band-power.py": 900})))
+
+    def test_check_left_in_code_is_refused(self):
+        self.assertIn("1 CHECK comment(s) left in band-power.py", self.problems(code="# CHECK: plot\n"))
+
+    def test_only_code_and_figure_are_published_for_open_data(self):
+        problems = self.problems(files={**self.FILES, "band-power-data.csv": 10, "cache/": 0, "notes.txt": 5})
+        self.assertEqual(len(problems), 3)
+        self.assertTrue(all("may not be published" in p for p in problems))
+
+    def test_own_recording_may_ship_small_data_files(self):
+        own = {**SNIPPET_META, "data": {"source": "own", "name": "My pulse"}}
+        self.assertEqual(self.problems(meta=own, files={**self.FILES, "band-power-data.csv": 10}), [])
+        self.assertIn("may not be published", self.problems(meta=own, files={**self.FILES, "band-power-data.h5": 10})[0])
+
+    def test_size_limit_is_inclusive(self):
+        self.assertEqual(self.problems(files={**self.FILES, "band-power.png": cp.MAX_SNIPPET_FILE}), [])
+        self.assertIn("limit", self.problems(files={**self.FILES, "band-power.png": cp.MAX_SNIPPET_FILE + 1})[0])
+
+    def test_study_id_in_code_or_text_is_refused(self):
+        self.assertIn("study ID", self.problems(code="f = 'uh3021.h5'\n")[0])
+        self.assertIn("study ID", self.problems(text=self.FIGURE + " From ug3003.")[0])
+
+    def test_entry_must_be_of_type_code(self):
+        self.assertIn("type: code", self.problems(meta={**SNIPPET_META, "type": "note"})[0])
+        self.assertEqual(self.problems(meta={**SNIPPET_META, "type": ["derivation", "code"]}), [])
+
+    def test_file_names_are_checked_for_study_ids_and_data_names_are_strict(self):
+        own = {**SNIPPET_META, "data": {"source": "own", "name": "My pulse"}}
+        self.assertIn("file name:", self.problems(meta=own, files={**self.FILES, "band-power-data-uh3021.csv": 10})[0])
+        self.assertIn("may not be published", self.problems(meta=own, files={**self.FILES, "band-power-data#2.csv": 10})[0])
+        self.assertEqual(self.problems(meta=own, files={**self.FILES, "band-power-data-2.csv": 10}), [])
+
+    def test_not_ids_may_not_list_uh_or_ug_ids_and_never_clears_file_names(self):
+        for listed in ("UH3021", "uh123", "ug-12345"):
+            meta = {**SNIPPET_META, "not_ids": [listed]}
+            self.assertIn(f"`not_ids` may not list {listed}", " ".join(self.problems(meta=meta)))
+        own = {**SNIPPET_META, "data": {"source": "own", "name": "n"}, "not_ids": ["pp10"]}
+        self.assertEqual(self.problems(meta=own, code="pp10 = 1\n"), [])
+        self.assertIn("file name:", self.problems(meta=own, files={**self.FILES, "band-power-data-pp10.csv": 1})[0])
+
+    def test_entry_must_show_its_figure(self):
+        self.assertIn("does not show its figure", self.problems(text="No figure here.")[0])
+
+    def test_snippet_folders_are_reserved_slugs(self):
+        for slug in ("snippets", "media"):
+            self.assertIn("reserved", " ".join(cp.entry_problems(slug, META, TOPIC_SLUGS)))
+
+
+class SnippetHtmlTests(unittest.TestCase):
+    def test_open_data_credit_links_the_dataset_and_escapes_text(self):
+        out = cp.snippet_html("band-power", {**OPEN, "name": "A & B", "cite": "Gramfort <2013>"}, "<pre>code</pre>")
+        self.assertIn('Data: <a href="https://example.org/x">A &amp; B</a> (CC0-1.0). Cite: Gramfort &lt;2013&gt;</p>', out)
+        self.assertIn('href="/commonplace/snippets/band-power/band-power.py" download="band-power.py"', out)
+        self.assertIn("downloads the data on the first run", out)
+        self.assertIn("<pre>code</pre>", out)   # highlighted code arrives as HTML and is kept
+
+    def test_own_and_lab_credits(self):
+        own = cp.snippet_html("s", {"source": "own", "name": "My pulse"}, "", ("s-data.csv",))
+        self.assertIn("Data: My pulse, recorded from myself.", own)
+        self.assertIn('href="/commonplace/snippets/s/s-data.csv"', own)
+        self.assertNotIn("downloads the data", own)
+        lab = cp.snippet_html("s", {"source": "walker-lab", "name": "STN recording", "permission": "p"}, "")
+        self.assertIn("Walker Lab, UAB, shared with permission", lab)
+
+
+
+class SnippetTokenTests(unittest.TestCase):
+    def test_token_in_front_matter_does_not_count(self):
+        self.assertEqual(cp.snippet_count('---\nsummary: "a <!-- snippet:code --> b"\n---\n\nText.\n'), 0)
+        self.assertEqual(cp.snippet_count("---\ntitle: t\n---\n\n<!-- snippet:code -->\n"), 1)
+
+    def test_token_counts_ignore_code_examples(self):
+        self.assertEqual(cp.snippet_count("Text.\n\n<!-- snippet:code -->\n"), 1)
+        self.assertEqual(cp.snippet_count("Text.\n\n<!--snippet:code  -->\n"), 1)
+        self.assertEqual(cp.snippet_count("```\n<!-- snippet:code -->\n```\n"), 0)
+        self.assertEqual(cp.snippet_count("Inline `<!-- snippet:code -->` example."), 0)
+
+    def test_misspelled_or_repeated_tokens_are_problems(self):
+        self.assertIn("misspelled", " ".join(cp.text_problems("<!-- snippet:figure -->")))
+        self.assertIn("appears 2 times", " ".join(cp.text_problems("<!-- snippet:code -->\n\n<!-- snippet:code -->")))
+        self.assertEqual(cp.text_problems("<!-- snippet:code -->"), [])
+
+
 if __name__ == "__main__":
     unittest.main()

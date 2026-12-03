@@ -108,6 +108,29 @@ Notes, derivations, code and readings at `/commonplace/`, one Markdown file per 
 4. **Promote** it: `python3 tools/promote.py <slug>` publishes the draft to `commonplace/entries/<slug>.md`. It refuses an entry that still has a CHECK comment or a wikilink.
 5. **Build** with `./build.sh`, then review and commit as usual. A published entry with a CHECK comment or a wikilink stops the build.
 
+**Adding a code snippet.** A snippet is a short script on real data that makes one figure, published as an entry of type code. The page reads: the question, the figure, what it shows, where it came up, a data credit, then the code in a collapsible box with a download link.
+
+1. **Start** it: `python3 tools/snippet.py new <slug> "<Title>"`. This writes the entry to `drafts/commonplace/<slug>.md` and the script to `drafts/commonplace/snippets/<slug>/<slug>.py`. Every gap is marked with a CHECK comment.
+2. **Write** the script. It loads its data and saves `<slug>.png` beside itself. Its first lines list the packages it needs (the `# /// script` block), so anyone can run it with `uv run <slug>.py` and no setup.
+3. **Run** it: `python3 tools/snippet.py run <slug>`. This runs the script with uv and checks that it wrote a fresh figure.
+4. **Write** the entry: the question, the figure caption, what it shows, where it came up, and the `data` block in the front matter.
+5. **Preview**, **promote** and **build** as for any entry. `promote.py` moves the snippet folder to `commonplace/snippets/<slug>/` along with the entry.
+
+To change a published snippet, edit `commonplace/snippets/<slug>/<slug>.py`, rerun `tools/snippet.py run <slug>`, then `./build.sh`.
+
+Rules. The build and `promote.py` check what they can. The last paragraph lists what they cannot.
+
+- **Real data only.** Every snippet names its data in a `data` block. `source: open` (a public dataset) needs `name`, `url` and `license`, and the script should download the data from the dataset's own site. `source: own` (a recording of myself) needs `name` and may ship small data files named `<slug>-data.csv` (or `-data-2.csv`, `.npy`, `.npz`, `.txt`), whose bytes must match their extension. `source: walker-lab` needs `name` and `permission`: who said yes, when, and where that is written. How lab data would leave the lab is decided when that happens.
+- **No study IDs.** A cohort prefix from clean_dbs (uh, ug, dlpfc, bpp, pp and the rest), an optional `_` or `-`, then 2 to 5 digits stops the entry, whether it is in the text, the code, a file name or the figure's metadata. Condition names can look like IDs (burst10, pp10). List those under `not_ids:` in the front matter. That list never covers file names, and it may never hold a uh or ug ID. An ID written straight after other letters (sessiondlpfc045) is caught only for uh and ug.
+- **No paths on this computer** in the code (`/home/`, `C:\Users`, `Dropbox`, `DBS Data`).
+- **Only the code, the figure** (a PNG file the entry shows) and, for `own` data, the data files may be published, each at most 2 MB. No links, no subfolders, and the snippet folder itself may not be a link.
+- **One token, type code.** An entry has one `<!-- snippet:code -->` in its text and `type: code`. A published snippet folder whose entry is gone stops the build, because GitHub Pages would serve it unchecked.
+- **A fresh figure.** `run` deletes the old figure before it runs and removes the figure of a failed run. `promote.py` refuses a figure older than the code.
+
+The checks read names, text, file types and the figure's metadata. They cannot see what the figure shows, what a data file holds, where the data really came from, or whether a permission note is true. Those stay a human check: keep study IDs out of plot titles and legends.
+
+The page shows the credit from the `data` block, e.g. "Data: Dataset name, recording (CC0-1.0)", with the name linking to the dataset.
+
 **Front matter** of an entry:
 
     ---
@@ -121,7 +144,7 @@ Notes, derivations, code and readings at `/commonplace/`, one Markdown file per 
 
 Math in `$...$` or `$$...$$` becomes MathML, which browsers show without JavaScript. Images go in `commonplace/images/` and are referenced as `/commonplace/images/name.png`. Publication tokens work as on any page.
 
-An entry page's breadcrumb links to each of its topic pages; below the text come up to three related entries (most shared topics first) and, for an entry on a reading path, links to the previous and next entry on it. The file names `entries`, `images`, `paths` and `topics` are reserved.
+An entry page's breadcrumb links to each of its topic pages; below the text come up to three related entries (most shared topics first) and, for an entry on a reading path, links to the previous and next entry on it. The file names `entries`, `images`, `media`, `paths`, `snippets` and `topics` are reserved.
 
 **Adding a topic.** Topics live in the front matter of `commonplace/index.md`, in the order they are listed on `/commonplace/`:
 

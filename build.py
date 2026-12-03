@@ -64,6 +64,7 @@ import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -80,8 +81,10 @@ CONFIG = ROOT / "site.json"
 MANIFEST = ROOT / "build-manifest.txt"
 BOOK = ROOT / "commonplace"
 ENTRIES = BOOK / "entries"
+SNIPPETS = BOOK / "snippets"       # a published code snippet's <slug>.py and figure, one folder each
 DRAFTS = ROOT / "drafts"
 DRAFT_ENTRIES = DRAFTS / "commonplace"
+DRAFT_SNIPPETS = DRAFT_ENTRIES / "snippets"   # a draft code snippet's <slug>.py and figure, one folder each
 DRAFT_POSTS = DRAFTS / "writing"           # unpublished essays live here, outside git
 PREVIEW_OUT = DRAFTS / "_site"
 
@@ -773,21 +776,89 @@ def read_posts(posts_dir: Path, include_drafts: bool = False) -> list[Post]:
     return sorted(posts, key=lambda p: (p.date, p.slug), reverse=True)
 
 
-def read_entry(path: Path, topic_slugs: set[str], draft: bool) -> tuple[cp.Entry | None, list[str]]:
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+DATA_SIGNATURES = {".npy": b"\x93NUMPY", ".npz": b"PK\x03\x04"}   # .csv and .txt must be UTF-8 text
+
+
+def png_text(data: bytes) -> str:
+    """The text chunks (tEXt, iTXt, zTXt keywords and values) of a PNG, where an ID could hide in metadata."""
+    texts, i = [], 8
+    while i + 8 <= len(data):
+        length, kind = int.from_bytes(data[i:i + 4], "big"), data[i + 4:i + 8]
+        chunk = data[i + 8:i + 8 + length]
+        if kind in (b"tEXt", b"iTXt"):
+            texts.append(chunk.decode("latin-1"))
+        elif kind == b"zTXt":
+            keyword, _, rest = chunk.partition(b"\0")
+            try:
+                texts.append(keyword.decode("latin-1") + " " + zlib.decompress(rest[1:]).decode("latin-1"))
+            except zlib.error:
+                texts.append(keyword.decode("latin-1"))
+        i += 12 + length
+    return "\n".join(texts)
+
+
+def file_kind_problems(path: Path) -> list[str]:
+    """A figure that is not a PNG, or a data file whose bytes do not match its extension."""
+    data = path.read_bytes()
+    if path.suffix == ".png":
+        return [] if data.startswith(PNG_SIGNATURE) else [f"{path.name} is not a PNG image"]
+    if path.suffix in DATA_SIGNATURES:
+        ok = data.startswith(DATA_SIGNATURES[path.suffix])
+        return [] if ok else [f"{path.name} is not a {path.suffix} file"]
+    if path.suffix in (".csv", ".txt"):
+        try:
+            data.decode("utf-8")
+        except UnicodeDecodeError:
+            return [f"{path.name} is not text"]
+    return []
+
+
+def snippet_folder_problems(folder: Path, slug: str, meta: dict, text: str) -> list[str]:
+    """cp.snippet_problems for a snippet folder on disk (its <slug>.py must exist), plus what only
+    the disk shows: links (git would publish where they point), files whose bytes do not match their
+    extension, and study IDs in the figure's metadata."""
+    if folder.is_symlink():
+        return [f"{rel(folder)} is a link; the snippet folder must be a real folder"]
+    entries = sorted(folder.iterdir())
+    problems = [f"{p.name} is a link; only real files may be published" for p in entries if p.is_symlink()]
+    files = {p.name + "/" if p.is_dir() else p.name: 0 if p.is_dir() else p.lstat().st_size for p in entries}
+    for p in entries:
+        if p.is_file() and not p.is_symlink() and p.suffix in (".png", ".csv", ".txt", ".npy", ".npz"):
+            problems += file_kind_problems(p)
+    figure = folder / f"{slug}.png"
+    if figure.is_file() and not figure.is_symlink():
+        problems += [f"{slug}.png metadata: {p}" for p in cp.privacy_problems(png_text(figure.read_bytes()), False)]
+    code = (folder / f"{slug}.py").read_text(encoding="utf-8")
+    return problems + cp.snippet_problems(slug, meta, text, code, files)
+
+
+def read_entry(path: Path, topic_slugs: set[str], draft: bool,
+               snippets: Path | None = None) -> tuple[cp.Entry | None, list[str]]:
     """One commonplace entry, and what stops it from building (the entry is None when anything does).
 
-    Leftovers from staging (CHECK comments, [[wikilinks]]) stop a published entry; in a draft they
-    are printed as warnings and the draft is still built.
+    Leftovers from staging (CHECK comments, [[wikilinks]]) and an unfinished code snippet (no data
+    credit, no figure, a study ID) stop a published entry; in a draft they are printed as warnings
+    and the draft is still built. A snippet token with no <slug>.py stops even a draft, since there
+    is no code to show. `snippets` is the folder holding one folder per code snippet.
     """
     meta = plain_meta(read_meta(path))
+    text = path.read_text(encoding="utf-8")
     problems = cp.entry_problems(path.stem, meta, topic_slugs)
-    leftovers = cp.text_problems(path.read_text(encoding="utf-8"))
+    leftovers = cp.text_problems(text)
+    folder = None
+    if cp.snippet_count(text):
+        folder = (snippets or path.parent / "snippets") / path.stem
+        if (folder / f"{path.stem}.py").is_file():
+            leftovers += snippet_folder_problems(folder, path.stem, meta, text)
+        else:
+            problems.append(f"{cp.SNIPPET_TOKEN} needs {rel(folder / f'{path.stem}.py')}")
     if draft:
         for leftover in leftovers:
             print(f"warning: {rel(path)}: {leftover}", file=sys.stderr)
     else:
         problems += leftovers
-    entry = None if problems else cp.make_entry(path.stem, meta, path, draft)
+    entry = None if problems else cp.make_entry(path.stem, meta, path, draft, folder)
     return entry, [f"{rel(path)}: {p}" for p in problems]
 
 
@@ -806,12 +877,21 @@ def read_book(preview: bool, book_dir: Path = BOOK, entries_dir: Path = ENTRIES,
     drafts = sorted(drafts_dir.glob("*.md")) if preview else []
     entries, problems = [], []
     for path, draft in [(p, False) for p in published] + [(p, True) for p in drafts]:
-        entry, found = read_entry(path, topic_slugs, draft)
+        entry, found = read_entry(path, topic_slugs, draft, (drafts_dir if draft else book_dir) / "snippets")
         problems += found
         if entry:
             entries.append(entry)
     for slug in sorted({p.stem for p in published} & {p.stem for p in drafts}):
         problems.append(f"{slug!r} is both published ({rel(entries_dir)}) and drafted ({rel(drafts_dir)})")
+    # GitHub Pages serves every file in the repository, so a published snippet folder whose entry is
+    # gone (or lost its token) is public and unchecked: stop the build. A draft one only warns.
+    with_snippet = {e.slug for e in entries if e.snippet and not e.draft}   # a draft never vouches for a public folder
+    for folder in sorted(p for p in (book_dir / "snippets").glob("*") if p.name not in with_snippet):
+        problems.append(f"{rel(folder)} has no published entry with {cp.SNIPPET_TOKEN}: "
+                        "delete it or restore its entry")
+    if preview:
+        for folder in sorted(p for p in (drafts_dir / "snippets").glob("*") if not (drafts_dir / f"{p.name}.md").exists()):
+            print(f"warning: {rel(folder)} has no draft entry; preview leaves it out", file=sys.stderr)
     # Check paths against every entry file, so one broken entry is not also reported as missing.
     slugs = {p.stem for p in published + drafts}
     problems += [f"{rel(index)}: {p}" for p in cp.config_problems(topics, trails, slugs)]
@@ -837,16 +917,30 @@ def write_outputs(outputs: dict[str, str], root: Path = ROOT) -> list[str]:
 
 
 def write_preview(outputs: dict[str, str], out: Path = PREVIEW_OUT, drafts: Path = DRAFTS) -> None:
-    """Replace the preview folder with this build's files.
+    """Replace the preview folder with this build's files, plus the draft snippets' code and figures.
 
     Only `out` is deleted, and only after checking that it lies inside `drafts`, so a wrong
-    constant can never delete staged drafts or anything in the repository.
+    constant can never delete staged drafts or anything in the repository. For each draft
+    snippet folder (drafts/commonplace/snippets/<slug>/) whose draft entry has the snippet token,
+    the code, the figure and data files named as they may be published are copied to
+    commonplace/snippets/<slug>/ in the preview, the address they will have once published.
+    Anything else, and every link, is left out.
     """
     if not out.resolve().is_relative_to(drafts.resolve()) or out.resolve() == drafts.resolve():
         raise BuildError(f"preview folder {out} must be inside {drafts}; nothing written")
     if out.exists():
         shutil.rmtree(out)
     write_outputs(outputs, out)
+    for folder in sorted((drafts / "commonplace" / "snippets").glob("*")):
+        entry = drafts / "commonplace" / f"{folder.name}.md"
+        if folder.is_symlink() or not entry.is_file() or not cp.snippet_count(entry.read_text(encoding="utf-8")):
+            continue
+        data_file = re.compile(cp.DATA_FILE_RE.format(slug=re.escape(folder.name)))
+        wanted = [f for f in folder.iterdir() if f.is_file() and not f.is_symlink()
+                  and (f.name in (f"{folder.name}.py", f"{folder.name}.png") or data_file.fullmatch(f.name))]
+        (out / "commonplace" / "snippets" / folder.name).mkdir(parents=True, exist_ok=True)
+        for f in wanted:
+            shutil.copy2(f, out / "commonplace" / "snippets" / folder.name / f.name)
 
 
 PROTECTED_DIRS = {".git", "pages", "templates", "tools", "tests", "writing/posts", "commonplace/entries", "drafts"}
@@ -954,12 +1048,34 @@ def build_writing(base: str, pubs: Bib, posts: list[Post],
     return outputs, [url for url, _, _ in pages]
 
 
+def highlight(code: str, language: str = "python") -> str:
+    """Code as pandoc's highlighted HTML (spans with short class names, styled in style.css)."""
+    fence = "`" * max(3, 1 + max((len(run) for run in re.findall(r"`+", code)), default=0))
+    cmd = ["pandoc", "-f", "markdown", "-t", "html5", "--wrap=none", "--id-prefix=snippet-"]   # ids unlike the text's
+    try:
+        return subprocess.run(cmd, input=f"{fence}{language}\n{code.rstrip()}\n{fence}\n", capture_output=True,
+                              text=True, check=True).stdout.strip()
+    except subprocess.CalledProcessError as err:
+        raise BuildError(f"pandoc could not highlight the code:\n{err.stderr}") from None
+
+
+def snippet_block(e: cp.Entry) -> str:
+    """The HTML for an entry's <!-- snippet:code -->: data credit, download links, highlighted code."""
+    data_file = re.compile(cp.DATA_FILE_RE.format(slug=re.escape(e.slug)))
+    data_files = tuple(sorted(p.name for p in e.snippet.iterdir() if data_file.fullmatch(p.name)))
+    code = (e.snippet / f"{e.slug}.py").read_text(encoding="utf-8")
+    return cp.snippet_html(e.slug, dict(e.data), highlight(code), data_files)
+
+
 def entry_body(e: cp.Entry, book: cp.Book, pubs: Bib) -> str:
     """An entry page's body: breadcrumb, title and dates, the rendered text, then related entries.
 
-    Math is rendered to MathML, which browsers display without JavaScript.
+    Math is rendered to MathML, which browsers display without JavaScript. A code snippet's
+    <!-- snippet:code --> becomes its data credit and code.
     """
     text = expand_tokens(pandoc(e.source, "--mathml"), pubs, {}, rel(e.source))
+    if e.snippet:
+        text = cp.SNIPPET_RE.sub(lambda _: snippet_block(e), text, count=1)
     return cp.entry_head(e, {t.slug: t for t in book.topics}) + text.strip() + "\n" + cp.entry_foot(e, book)
 
 

@@ -2,8 +2,11 @@
 
 Run from the repository root:  python3 -m unittest discover -s tests
 """
+import contextlib
 import datetime as dt
 import importlib.util
+import io
+import os
 import shutil
 import sys
 import tempfile
@@ -27,6 +30,7 @@ def load_tool(name: str):
 
 stage = load_tool("stage")
 promote = load_tool("promote")
+snippet = load_tool("snippet")
 
 NOTE = """---
 type: topic
@@ -446,6 +450,158 @@ class PromoteTests(unittest.TestCase):
 
     def test_staged_draft_is_refused(self):
         self.assertIn("CHECK", " ".join(self.problems(fixture_draft())))
+
+
+class SnippetToolTests(unittest.TestCase):
+    """tools/snippet.py and promote.py's handling of a snippet folder, in temporary folders."""
+    DATA = {"source": "open", "name": "Fixture", "url": "https://example.org", "license": "CC0-1.0"}
+
+    def test_new_refuses_bad_reserved_and_taken_slugs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "taken.md").write_text("x")
+            self.assertIn("not a slug", snippet.new_problems("Bad_Slug", (root,))[0])
+            self.assertIn("reserved", snippet.new_problems("snippets", (root,))[0])
+            self.assertIn("already exists", snippet.new_problems("taken", (root,))[0])
+            self.assertEqual(snippet.new_problems("fresh", (root,)), [])
+
+    def test_new_draft_builds_with_warnings_and_cannot_be_promoted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            drafts = Path(tmp)
+            snippet.new("band-power", 'Band "power"', dt.date(2027, 1, 12), drafts, drafts / "snippets")
+            code = drafts / "snippets" / "band-power" / "band-power.py"
+            self.assertIn("# /// script", code.read_text())            # uv can run it as it is
+            md = drafts / "band-power.md"
+            meta = build.plain_meta(build.read_meta(md))
+            self.assertEqual((meta["title"], meta["type"], meta["added"]), ("Band \u201cpower\u201d", "code", "2027-01-12"))
+            self.assertEqual(commonplace.entry_problems("band-power", meta, {"signal-processing"}), [])
+            text = md.read_text()
+            self.assertIn(commonplace.SNIPPET_TOKEN, text)
+            self.assertIn("/commonplace/snippets/band-power/band-power.png", text)
+            problems = " ".join(promote.promote_problems("band-power", meta, text, {"signal-processing"}, set())
+                                + promote.snippet_promote_problems("band-power", meta, text, code.parent,
+                                                                   drafts / "published"))
+            for expected in ("CHECK comment(s) left from staging", "CHECK comment(s) left in band-power.py",
+                             "`data.name` is required", "no figure"):
+                self.assertIn(expected, problems)
+            with self.assertRaises(FileExistsError):                     # never overwrites a draft
+                snippet.new("band-power", "Again", dt.date(2027, 1, 12), drafts, drafts / "snippets")
+
+    TEXT = "![C](/commonplace/snippets/band-power/band-power.png)\n\n" + commonplace.SNIPPET_TOKEN + "\n"
+
+    def finished_folder(self, root: Path) -> Path:
+        """A draft snippet folder that is ready: code, then a newer real PNG."""
+        folder = root / "draft" / "band-power"
+        folder.mkdir(parents=True)
+        (folder / "band-power.py").write_text("x = 1\n")
+        (folder / "band-power.png").write_bytes(build.PNG_SIGNATURE + b"rest")
+        os.utime(folder / "band-power.py", (1_000_000, 1_000_000))   # code older than the figure
+        return folder
+
+    def test_promote_checks_snippet_folder_and_its_target(self):
+        meta = {"type": "code", "data": self.DATA}
+        with tempfile.TemporaryDirectory() as tmp:
+            folder, target = Path(tmp) / "draft" / "band-power", Path(tmp) / "published" / "band-power"
+            self.assertEqual(promote.snippet_promote_problems("band-power", meta, "No token.", folder, target), [])
+            self.assertIn("band-power.py", promote.snippet_promote_problems("band-power", meta, self.TEXT, folder, target)[0])
+            self.finished_folder(Path(tmp))
+            self.assertEqual(promote.snippet_promote_problems("band-power", meta, self.TEXT, folder, target), [])
+            target.parent.mkdir()
+            target.symlink_to(Path(tmp) / "nowhere")                   # even a broken link blocks the move
+            self.assertIn("already published",
+                          promote.snippet_promote_problems("band-power", meta, self.TEXT, folder, target)[0])
+
+    def test_figure_older_than_code_is_refused(self):
+        meta = {"type": "code", "data": self.DATA}
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = self.finished_folder(Path(tmp))
+            os.utime(folder / "band-power.png", (500_000, 500_000))
+            problems = promote.snippet_promote_problems("band-power", meta, self.TEXT, folder, Path(tmp) / "p")
+        self.assertIn("band-power.png is older than band-power.py", problems[0])
+
+    def test_publish_moves_both_or_neither(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = self.finished_folder(root)
+            draft = root / "band-power.md"
+            draft.write_text("entry")
+            promote.publish(draft, root / "entries" / "band-power.md", folder, root / "snippets" / "band-power")
+            self.assertTrue((root / "entries" / "band-power.md").exists())
+            self.assertTrue((root / "snippets" / "band-power" / "band-power.py").exists())
+            self.assertFalse(folder.exists())
+            # The entry cannot move (a folder sits where it goes), so the snippet folder moves back.
+            folder2 = root / "draft" / "other"
+            folder2.mkdir()
+            (root / "other.md").write_text("entry")
+            (root / "entries" / "other.md").mkdir()
+            with self.assertRaises(OSError):
+                promote.publish(root / "other.md", root / "entries" / "other.md", folder2, root / "snippets" / "other")
+            self.assertTrue(folder2.exists())
+            self.assertFalse((root / "snippets" / "other").exists())
+
+    def test_new_never_overwrites_an_entry_and_writes_valid_python(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            drafts = Path(tmp)
+            (drafts / "taken.md").write_text("mine")
+            with self.assertRaises(FileExistsError):
+                snippet.new("taken", "T", dt.date(2027, 1, 12), drafts, drafts / "snippets")
+            self.assertEqual((drafts / "taken.md").read_text(), "mine")
+            self.assertFalse((drafts / "snippets" / "taken").exists())
+            snippet.new("odd", 'Odd """title""" with C:\\users and \\N', dt.date(2027, 1, 12), drafts, drafts / "snippets")
+            compile((drafts / "snippets" / "odd" / "odd.py").read_text(), "odd.py", "exec")   # raises if broken
+
+    def test_find_code_prefers_the_draft(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            drafts, published = Path(tmp) / "d", Path(tmp) / "p"
+            for root in (drafts, published):
+                (root / "s").mkdir(parents=True)
+                (root / "s" / "s.py").write_text("")
+            self.assertEqual(snippet.find_code("s", (drafts, published)), drafts / "s" / "s.py")
+            (drafts / "s" / "s.py").unlink()
+            self.assertEqual(snippet.find_code("s", (drafts, published)), published / "s" / "s.py")
+            self.assertIsNone(snippet.find_code("other", (drafts, published)))
+            (published / "linked").mkdir()
+            (published / "linked" / "linked.py").write_text("")
+            (drafts / "linked").symlink_to(published / "linked")        # a linked folder is never run
+            self.assertIsNone(snippet.find_code("linked", (drafts,)))
+
+
+@unittest.skipUnless(shutil.which("uv"), "needs uv")
+class SnippetRunTests(unittest.TestCase):
+    """tools/snippet.py run, with uv, on scripts that need no packages."""
+    HEADER = "# /// script\n# dependencies = []\n# ///\nfrom pathlib import Path\n"
+
+    def run_script(self, body: str) -> tuple[int, bool]:
+        """(run's exit status, whether a figure exists afterwards), starting from yesterday's figure."""
+        with tempfile.TemporaryDirectory() as tmp:
+            code = Path(tmp) / "s.py"
+            code.write_text(self.HEADER + body)
+            code.with_suffix(".png").write_bytes(b"yesterday")
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                status = snippet.run(code)
+            return status, code.with_suffix(".png").exists()
+
+    def test_good_script_writes_a_fresh_figure(self):
+        good = 'Path(__file__).with_suffix(".png").write_bytes(b"\\x89PNG\\r\\n\\x1a\\n new")\n'
+        self.assertEqual(self.run_script(good), (0, True))
+
+    def test_figure_from_a_failed_run_is_removed(self):
+        bad = 'Path(__file__).with_suffix(".png").write_bytes(b"\\x89PNG\\r\\n\\x1a\\n")\nraise SystemExit(2)\n'
+        self.assertEqual(self.run_script(bad), (2, False))
+
+    def test_a_figure_that_is_not_a_png_fails(self):
+        self.assertEqual(self.run_script('Path(__file__).with_suffix(".png").write_bytes(b"")\n'), (1, True))
+
+    def test_failed_run_leaves_no_old_figure_behind(self):
+        self.assertEqual(self.run_script("raise SystemExit(3)\n"), (3, False))
+
+    def test_script_that_writes_no_figure_fails(self):
+        self.assertEqual(self.run_script("x = 1\n"), (1, False))
+
+    def test_run_refuses_a_path_instead_of_a_slug(self):
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(snippet.main(["run", "/tmp/demo"]), 1)
+        self.assertIn("not a slug", err.getvalue())
 
 
 if __name__ == "__main__":

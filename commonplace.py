@@ -18,6 +18,20 @@ Entry front matter:
     added: 2027-01-12
     updated: 2027-02-03              optional
     thumbnail: /commonplace/media/example-thumb.webp   optional image for entry listings
+    data:                            only for a code snippet (an entry with <!-- snippet:code -->)
+      source: open                   open (a public dataset), own (recorded from myself) or walker-lab
+      name: Dataset and recording    what the figure shows, e.g. "MNE sample data, EEG 053"
+      url: https://...               open data: the dataset's own page
+      license: CC0-1.0               open data: as that page states it
+      cite: Author et al. 2013 ...   optional: the paper the dataset asks readers to cite
+      permission: ...                walker-lab only: who said yes, when, and where that is written
+    not_ids: [burst10]               optional: strings that look like study IDs but are not (never uh/ug IDs)
+
+Code snippets: the entry's text holds <!-- snippet:code -->, and its folder holds <slug>.py (a script
+uv can run, which writes <slug>.png beside itself). Drafts keep that folder in
+drafts/commonplace/snippets/<slug>/, published entries in commonplace/snippets/<slug>/. The build
+puts the data credit, a download link and the highlighted code where the token is. tools/snippet.py
+starts and runs snippets.
 
 Pages: /commonplace/ (the topic directory) and one page per topic, /commonplace/topics/<slug>/, are
 always built; a topic with no entries says "Coming soon.". Entry pages, reading-path pages and the feed
@@ -36,9 +50,29 @@ RELATED_MAX = 3            # related entries listed under each entry
 INDEX_RECENT = 5           # newest entries listed under Recent on /commonplace/
 TYPES = {"note": "Note", "derivation": "Derivation", "code": "Code", "reading": "Reading"}
 REQUIRED = ("title", "summary", "type", "topics", "added")
-RESERVED_SLUGS = {"entries", "images", "paths", "topics"}   # folder names under commonplace/
+RESERVED_SLUGS = {"entries", "images", "media", "paths", "snippets", "topics"}   # folder names under commonplace/
 CHECK = "CHECK:"           # tools/stage.py leaves <!-- CHECK: ... --> comments; none may publish
 COMING_SOON = "<p>Coming soon.</p>"   # the only placeholder text on the site
+
+SNIPPET_TOKEN = "<!-- snippet:code -->"
+SNIPPET_RE = re.compile(r"<!--\s*snippet:code\s*-->")         # the token, however it is spaced
+ANY_SNIPPET_RE = re.compile(r"<!--\s*snippet:", re.I)           # any snippet token, to catch misspellings
+DATA_SOURCES = {"open": ("name", "url", "license"), "own": ("name",), "walker-lab": ("name", "permission")}
+MAX_SNIPPET_FILE = 2_000_000                        # bytes, per file in a snippet folder, inclusive
+# Study IDs link a recording to a patient through the crosswalk, so they never go on the site.
+# The cohort prefixes are those in clean_dbs/cohorts.py (public): a prefix, an optional _ or -, then
+# 2 to 5 digits, as clean_dbs's ID_IN_NAME_RE reads them (a space between is not caught, so prose
+# like "or 10" passes). uh and ug IDs are caught even inside a word (sessionuh3021).
+# Condition names can trip it (burst10, pp10): list such strings under `not_ids` in the front matter.
+COHORT_PREFIXES = ("bb", "bi", "bpp", "burst", "bv", "chr", "dlpfc", "dys", "ecog", "joy", "lfp", "mc", "motif",
+                   "or", "orbv", "pns", "pp", "pr", "pt", "sdc", "sensory", "sep", "tm", "tmscs", "ug", "uh")
+_PREFIXES = "|".join(sorted(COHORT_PREFIXES, key=len, reverse=True))   # longest first: tmscs before tm
+STUDY_ID = re.compile(rf"(?<![a-z])(?:{_PREFIXES})[_-]?\d{{2,5}}(?!\d)|(?:uh|ug)[_-]?\d{{4}}(?!\d)", re.I)
+UH_UG_ID = re.compile(r"(?:uh|ug)[_-]?\d{2,5}", re.I)                # never allowed under not_ids
+# A path on this computer: readers could not run the code, and it can reveal where lab data lives.
+# [\\/]+ takes C:\Users, C:/Users and a Python source's doubled C:\\Users.
+LOCAL_PATH = re.compile(r"/home/|/Users/|[A-Za-z]:[\\/]+Users|DBS Data|DBS Derivatives|Dropbox", re.I)
+DATA_FILE_RE = r"{slug}-data(?:-[a-z0-9]+)*\.(?:csv|npy|npz|txt)"   # own recordings: band-power-data-2.csv
 
 Meta = dict[str, object]   # front matter with every string already reduced to plain text
 
@@ -87,6 +121,8 @@ class Entry:
     source: Path
     draft: bool = False
     thumbnail: str = ""
+    snippet: Path | None = None              # the folder holding <slug>.py, for a code snippet
+    data: tuple[tuple[str, str], ...] = ()   # the snippet's `data` block, as (key, value) pairs
 
     @property
     def url(self) -> str:
@@ -198,9 +234,26 @@ def without_code(text: str) -> str:
     return re.sub(r"`[^`\n]*`", "", prose)
 
 
+def body_of(text: str) -> str:
+    """The Markdown after its front matter (the whole text when there is none)."""
+    m = re.match(r"---\n.*?\n(?:---|\.\.\.)\n", text, re.S)
+    return text[m.end():] if m else text
+
+
+def snippet_count(text: str) -> int:
+    """How many <!-- snippet:code --> tokens the body holds outside code (a fenced example, or the
+    front matter, is not one)."""
+    return len(SNIPPET_RE.findall(without_code(body_of(text))))
+
+
 def text_problems(text: str) -> list[str]:
-    """Leftovers from staging in an entry's Markdown source."""
+    """Leftovers from staging in an entry's Markdown source, and misspelled or repeated snippet tokens."""
+    prose = without_code(text)
     problems = []
+    if len(ANY_SNIPPET_RE.findall(prose)) != len(SNIPPET_RE.findall(prose)):
+        problems.append(f"a snippet token is misspelled (the only one is {SNIPPET_TOKEN})")
+    if snippet_count(text) > 1:
+        problems.append(f"{SNIPPET_TOKEN} appears {snippet_count(text)} times; an entry has one snippet")
     if (n := text.count(CHECK)):
         problems.append(f"{n} CHECK comment(s) left from staging")
     if code_mask(text.split("\n"))[1]:
@@ -210,12 +263,106 @@ def text_problems(text: str) -> list[str]:
     return problems
 
 
-def make_entry(slug: str, meta: Meta, source: Path, draft: bool = False) -> Entry:
+def data_problems(meta: Meta) -> list[str]:
+    """What is wrong with a snippet's `data` block; empty when the data may be shown on the site."""
+    data = meta.get("data")
+    if not isinstance(data, dict):
+        return ["a code snippet needs a `data` block (see the commonplace.py docstring)"]
+    source = str(data.get("source") or "")
+    if source not in DATA_SOURCES:
+        return [f"`data.source` must be {', '.join(DATA_SOURCES)}; got {source!r}"]
+    problems = [f"`data.{key}` is required for {source} data" for key in DATA_SOURCES[source]
+                if not str(data.get(key) or "").strip()]
+    url = str(data.get("url") or "").strip()
+    if url and not url.startswith("https://"):
+        problems.append(f"`data.url` must start with https://; got {url!r}")
+    return problems
+
+
+def privacy_problems(text: str, is_code: bool, not_ids: tuple[str, ...] = ()) -> list[str]:
+    """Study IDs anywhere, and paths on this computer in code. Every hit fails, so nothing slips by.
+
+    `not_ids` are strings declared not to be IDs (condition names like burst10). HTML entities are
+    decoded first, so u&#104;3021 counts as uh3021.
+    """
+    problems = []
+    allowed = {s.lower() for s in not_ids if not UH_UG_ID.fullmatch(s)}
+    ids = sorted({m.group(0) for m in STUDY_ID.finditer(html.unescape(text))}, key=str.lower)
+    if (ids := [i for i in ids if i.lower() not in allowed]):
+        problems.append(f"{', '.join(ids)} looks like a study ID (a cohort prefix such as uh, then digits). "
+                        "Study IDs never go on the site. If it is not one, rename it or list it under `not_ids`")
+    if is_code and (m := LOCAL_PATH.search(text)):
+        problems.append(f"{m.group(0)!r} is a path on this computer. Load the data from the web "
+                        "(or the dataset's downloader) so readers can run the code")
+    return problems
+
+
+def snippet_problems(slug: str, meta: Meta, text: str, code: str, files: dict[str, int]) -> list[str]:
+    """Everything that stops a code snippet from being published; empty when it is ready.
+
+    `text` is the entry's Markdown, `code` its <slug>.py, `files` the snippet folder as {name: bytes}.
+    Only the code, its figure and (for a recording of my own) small data files may be published:
+    open datasets are downloaded by the code from their own site, under their own license.
+    """
+    not_ids = tuple(as_list(meta.get("not_ids")))
+    problems = data_problems(meta)
+    if "code" not in as_list(meta.get("type")):
+        problems.append("an entry with a code snippet needs `type: code` (or a list that includes code)")
+    if (refused := [s for s in not_ids if UH_UG_ID.fullmatch(s)]):
+        problems.append(f"`not_ids` may not list {', '.join(refused)}: that is a uh or ug study ID")
+    # not_ids never covers file names: a downloadable file must not even look like a study ID.
+    problems += (privacy_problems(text, False, not_ids) + privacy_problems(code, True, not_ids)
+                 + [f"file name: {p}" for p in privacy_problems("\n".join(files), False)])
+    if f"/commonplace/snippets/{slug}/{slug}.png" not in body_of(text):
+        problems.append(f"the entry does not show its figure: /commonplace/snippets/{slug}/{slug}.png")
+    source = str(meta["data"].get("source")) if isinstance(meta.get("data"), dict) else ""
+    if CHECK in code:
+        problems.append(f"{code.count(CHECK)} CHECK comment(s) left in {slug}.py")
+    if f"{slug}.png" not in files:
+        problems.append(f"no figure {slug}.png yet: run python3 tools/snippet.py run {slug}")
+    data_file = re.compile(DATA_FILE_RE.format(slug=re.escape(slug)))
+    for name, size in sorted(files.items()):
+        is_data = bool(data_file.fullmatch(name))
+        if name not in (f"{slug}.py", f"{slug}.png") and not (is_data and source == "own"):
+            allowed = f"{slug}.py, {slug}.png" + (f" and {slug}-data.csv (.npy, .npz, .txt)" if source == "own" else "")
+            problems.append(f"{name} may not be published (only {allowed})")
+        elif size > MAX_SNIPPET_FILE:
+            problems.append(f"{name} is {size / 1e6:.1f} MB; the limit is {MAX_SNIPPET_FILE / 1e6:.0f} MB")
+    return problems
+
+
+def snippet_html(slug: str, data: dict[str, str], code_html: str, data_files: tuple[str, ...] = ()) -> str:
+    """What <!-- snippet:code --> becomes: the data credit, then the code in a collapsible box.
+
+    `code_html` is the highlighted code, already HTML; everything else is escaped here.
+    """
+    esc = html.escape
+    name = esc(data.get("name", ""))
+    if data.get("source") == "open":
+        credit = f'<a href="{esc(data.get("url", ""))}">{name}</a> ({esc(data.get("license", ""))})'
+    elif data.get("source") == "own":
+        credit = f"{name}, recorded from myself"
+    else:
+        credit = f"{name}, Walker Lab, UAB, shared with permission"
+    cite = f" Cite: {esc(data['cite'])}" if data.get("cite") else ""
+    base = f"/commonplace/snippets/{slug}/"
+    links = [f'<a href="{base}{slug}.py" download="{slug}.py">Download {slug}.py</a>']
+    links += [f'<a href="{base}{esc(f)}" download="{esc(f)}">{esc(f)}</a>' for f in data_files]
+    run = (f"Run it with <code>uv run {slug}.py</code>"
+           + (", which downloads the data on the first run." if data.get("source") == "open" else "."))
+    return (f'<div class="snippet-foot">\n<p class="snippet-data">Data: {credit}.{cite}</p>\n'
+            f'<details class="bench-details snippet-code"><summary>Python code</summary>\n'
+            f"<p>{' • '.join(links)}. {run}</p>\n{code_html}\n</details>\n</div>")
+
+
+def make_entry(slug: str, meta: Meta, source: Path, draft: bool = False, snippet: Path | None = None) -> Entry:
     """Build an Entry from front matter that has already passed entry_problems."""
+    data = meta.get("data") if snippet and isinstance(meta.get("data"), dict) else {}
     return Entry(slug=slug, title=str(meta["title"]), summary=str(meta["summary"]),
                  types=tuple(as_list(meta["type"])), topics=tuple(as_list(meta["topics"])),
                  added=to_date(meta["added"]), updated=to_date(meta.get("updated", "")),
-                 source=source, draft=draft, thumbnail=str(meta.get("thumbnail") or ""))
+                 source=source, draft=draft, thumbnail=str(meta.get("thumbnail") or ""),
+                 snippet=snippet, data=tuple((str(k), str(v)) for k, v in data.items() if v is not None))
 
 
 def parse_config(meta: Meta) -> tuple[tuple[Topic, ...], tuple[Trail, ...]]:
