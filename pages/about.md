@@ -2,7 +2,7 @@
 title: About
 description: "About Garrett W. Thrash, MD candidate and incoming PhD student in Neuroengineering at UAB, with his CV, research experience, talks, teaching, and bios for organizers."
 nav: about
-now: 2026-11
+now: 2026-12
 ---
 
 <figure class="portrait"><img src="/headshot.jpg" alt="Garrett Thrash with his son on his shoulders" width="900" height="900"></figure>
@@ -21,7 +21,6 @@ Open to research collaborations, speaking, and conversations with people buildin
 {{now}}
 
 - Research in the Walker Lab: decoding subthalamic nucleus recordings made during DBS surgery, including evoked resonant neural activity (ERNA).
-- Writing the first essays for the 2026–27 Doximity Op-Med Fellowship.
 :::
 
 ## Curriculum Vitae {#cv}
