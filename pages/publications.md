@@ -37,6 +37,66 @@ Additional first- and co-authored manuscripts are in preparation, including work
 ## Abstracts and Posters {#posters}
 
 ::: entry
+Oct–Nov 2026
+
+**Thrash GW**, Wang E, Stacey GK, Massie H, Maleknia P, Jones JG. Coronary artery disease, illicit drug use, and age as predictors of radiographic resolution of chronic subdural hematoma after middle meningeal artery embolization: a single center experience. Congress of Neurological Surgeons Annual Meeting, Washington, DC. [Abstract 3188](https://portal.cns.org/poster2026?id=3188).
+:::
+
+::: entry
+Oct–Nov 2026
+
+**Thrash GW**, DeMessie B, Wang E, Jones JG, Essibayi MA, …, Ortega-Gutierrez S. Multi-pedicle versus single-pedicle middle meningeal artery embolization for nonacute subdural hematoma. Congress of Neurological Surgeons Annual Meeting, Washington, DC. [Abstract 3160](https://portal.cns.org/poster2026?id=3160).
+:::
+
+::: entry
+Oct–Nov 2026
+
+**Thrash GW**, Evans RE, Wang E, Brockington DM, Blount JP, Rocque B, Rozzelle C, Johnston J, Jones JG. Endovascular treatment is associated with superior functional outcomes in pediatric intracranial aneurysms: a systematic review and meta-analysis of 1,174 patients. Congress of Neurological Surgeons Annual Meeting, Washington, DC. [Printed interactive poster 2429](https://portal.cns.org/poster2026?id=2429).
+:::
+
+::: entry
+Oct–Nov 2026
+
+Brockington DM, **Thrash GW**, Crossman D, Foote J, Gillespie GY, Markert J, Chambers M. Conserved transcriptomic programs of temozolomide and radiation resistance in high-grade canine glioma: evidence for a translational model of human glioblastoma treatment failure. Congress of Neurological Surgeons Annual Meeting, Washington, DC. [Abstract 2750](https://portal.cns.org/poster2026?id=2750).
+:::
+
+::: entry
+Oct–Nov 2026
+
+Brockington DM, **Thrash GW**, Crossman D, Foote J, Gillespie GY, Markert J, Chambers M. Dynamic neutrophil-to-lymphocyte ratio as a prognostic factor following tumor resection and oncolytic viral therapy in canine glioma. Congress of Neurological Surgeons Annual Meeting, Washington, DC. [Abstract 1288](https://portal.cns.org/poster2026?id=1288).
+:::
+
+::: entry
+Oct–Nov 2026
+
+Brockington DM, **Thrash GW**, Crossman DK, Foote JB, Zhang J, Crowley M, Markert J, Gillespie GY, Chambers M. Mitotic checkpoint & chromosomal instability in high-grade canine glioma: a transcriptomic analysis with cross-species prognostic implications. Congress of Neurological Surgeons Annual Meeting, Washington, DC. [Abstract 2705](https://portal.cns.org/poster2026?id=2705).
+:::
+
+::: entry
+Oct–Nov 2026
+
+Qureshi K, **Thrash GW**, Still M. Quantifying global neurosurgical disease beyond the reach of technology, training, and digital infrastructure. Congress of Neurological Surgeons Annual Meeting, Washington, DC. [Abstract 1649](https://portal.cns.org/poster2026?id=1649).
+:::
+
+::: entry
+Oct–Nov 2026
+
+Feldman MJ, Hereford W, **Thrash GW**, Bustrak S, Smith A, McClugage SG III, Lepard J, Mohammad L, Akbari SHA, Blount JP. A neurosurgeon-led, multi-state legislative campaign to mandate folic acid fortification of corn masa flour: the Global Alliance for Spina Bifida Prevention (GAPSBiF) taskforce model. Congress of Neurological Surgeons Annual Meeting, Washington, DC. [Abstract 2476](https://portal.cns.org/poster2026?id=2476).
+:::
+
+::: entry
+Oct–Nov 2026
+
+Ahmed AA, Jahangirizadeh P, **Thrash GW**, Dashiell A, Iftikhar Z, Colella FE, Still M. Global Suturing Mission: the role of global surgical workshops for equitable access to surgical education. Congress of Neurological Surgeons Annual Meeting, Washington, DC. [Abstract 3449](https://portal.cns.org/poster2026?id=3449).
+:::
+
+::: entry
+Oct–Nov 2026
+
+Ahmed AA, Corcoran J, **Thrash GW**, West T, Still M, Sabangan A, Quinones-Hinojosa A. International hackathon to build an equitable innovation landscape in global neurosurgery. Congress of Neurological Surgeons Annual Meeting, Washington, DC. [Abstract 1003](https://portal.cns.org/poster2026?id=1003).
+:::
+
+::: entry
 Jul 2026
 
 **Thrash GW**, Stacey GK, Wang E, Massie H, Maleknia P, Jones JG. Coronary artery disease, illicit drug use, and age as predictors of radiographic resolution of chronic subdural hematoma after middle meningeal artery embolization: a single-center experience. Society of NeuroInterventional Surgery Annual Meeting, Seattle, WA.
@@ -51,13 +111,25 @@ Jul 2026
 ::: entry
 Oct 2025
 
-Wang E\*, **Thrash GW**, Sun Y, Holland MT. Spinal cord stimulation demonstrates potential improvement for restless legs syndrome symptoms. Congress of Neurological Surgeons Annual Meeting, Los Angeles, CA. \*Presented by first author.
+Razi R, **Thrash GW**, Cho H, Rives C, Uppalapati SC, Holland MT. Faculty perception of the research arms race by neurosurgery residency applicants: a single center survey. Congress of Neurological Surgeons Annual Meeting, Los Angeles, CA. [Abstract 4052](https://portal.cns.org/poster2025?id=4052).
 :::
 
 ::: entry
 Oct 2025
 
-Uppalapati SC\*, **Thrash GW**, Bowers C, Holland MT. Subdural empyema and concomitant SARS-CoV-2 infection: a PRISMA systematic review. Congress of Neurological Surgeons Annual Meeting, Los Angeles, CA. \*Presented by first author.
+Feldman MJ, Hereford W, Gaskin R, **Thrash GW**, Hill H, Jaffery S, Hopson B, Rocque B, Arynchyna-Smith A, Blount JP. Fortify Alabama: corn masa fortification for spina bifida prevention in the Hispanic community. Congress of Neurological Surgeons Annual Meeting, Los Angeles, CA. [Abstract 59767](https://portal.cns.org/poster2025?id=59767).
+:::
+
+::: entry
+Oct 2025
+
+Wang E\*, **Thrash GW**, Uppalapati SC, Sun Y, Walker HC, Holland MT. Spinal cord stimulation demonstrates potential improvement for restless legs syndrome symptoms. Congress of Neurological Surgeons Annual Meeting, Los Angeles, CA. \*Presented by first author.
+:::
+
+::: entry
+Oct 2025
+
+Uppalapati SC\*, **Thrash GW**, Razi R, Bowers C, Holland MT. Subdural empyema and concomitant SARS-CoV-2 infection: a PRISMA systematic review. Congress of Neurological Surgeons Annual Meeting, Los Angeles, CA. \*Presented by first author.
 :::
 
 ::: entry
