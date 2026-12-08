@@ -21,7 +21,6 @@ Also on [PubMed](https://pubmed.ncbi.nlm.nih.gov/?term=Thrash+GW%5BAuthor%5D&sor
 ::: refs
 - Arynchyna-Smith A\*, Hereford W\*, **Thrash GW**, McClugage SG III, Lepard J, Bustrak S, Mohammad L, Akbari SHA, Blount JP, Feldman MJ. Closing the corn masa gap: a neurosurgeon-led multistate policy campaign for spina bifida prevention. *Neurosurgical Focus*. \*Co-first authors.
 - **Thrash GW**, Stacey GK, Razi R, Rives C, Massie H, Brockington D, Cho H, Boudreau H, George J, Holland MT. Diverging perceptions between program leadership and applicants on the neurosurgery arms race to research: a single-center survey. *Neurosurgical Review*. In revision.
-- **Thrash GW**, Stacey GK, Wang E, Massie H, Jones JG. Coronary artery disease as a predictor for resolution of nonacute subdural hematoma after middle meningeal artery embolization: a single-center study. *Interventional Neuroradiology*.
 - Martin del Campo Rota I, **Thrash GW**, et al., Still M. Early predictors of poor outcomes in traumatic brain injury in a resource-limited setting: a retrospective study from Sierra Leone. *World Neurosurgery*. In revision.
 - Jahangirizadeh P, Azan A, **Thrash GW**, Dashiell A, Iftikhar Z, Colella FE, Harshvardan I, Sabangan A, Quiñones-Hinojosa A, Still MEH. Global suturing mission: the role of global surgical workshops for equitable access to surgical education. *Journal of Surgical Education*.
 :::
