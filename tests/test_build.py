@@ -563,7 +563,7 @@ FAKE_PUBS = {"fixture2027": {"type": "article", "key": "fixture2027", "title": "
 # about 0.2 s, twice per page), on every ./build.sh; test_home_has_the_tokens guards the real Home.
 FIXTURE_PAGES = {
     "home.md": "---\ntitle: Home\ndescription: Fixture home.\nheading: false\nclass: home\n---\n\n<h1>Home</h1>\n\n"
-               "[All publications](/publications/)\n\n<!-- writing:recent -->\n\n<!-- commonplace:recent -->\n",
+               "[All publications](/publications/)\n\n<!-- writing:recent -->\n",
     "research.md": "---\ntitle: Research\ndescription: Fixture research.\nnav: research\n---\n\nText.\n",
 }
 
@@ -641,11 +641,11 @@ class SiteBuildTests(unittest.TestCase):
     def test_home_has_the_tokens(self):
         """The fixture Home stands in for the real one, so the real one must keep its tokens and class."""
         home = (ROOT / "pages" / "home.md").read_text(encoding="utf-8")
-        for token in ("\n<!-- pubs:compact ", "\n<!-- writing:recent -->\n", "\n<!-- commonplace:recent -->\n",
+        for token in ("\n<!-- pubs:compact ", "\n<!-- writing:recent -->\n",
                       "\nclass: home\n", "\nheading: false\n", "\njsonld: true\n"):
             self.assertIn(token, home)
         self.assertLess(home.index("pubs:compact"), home.index("writing:recent"))
-        self.assertLess(home.index("writing:recent"), home.index("commonplace:recent"))
+        self.assertNotIn("commonplace:recent", home)
 
     def test_empty_site_builds_the_structure_and_says_coming_soon(self):
         outputs, _ = self.build_site({})
@@ -662,7 +662,7 @@ class SiteBuildTests(unittest.TestCase):
         home = outputs["index.html"]
         self.assertIn('<body class="home">', home)
         self.assertIn('<h2 id="writing">Writing</h2>\n<p>Coming soon.</p>', home)
-        self.assertIn('<h2 id="commonplace">Commonplace</h2>\n<p>Coming soon.</p>', home)
+        self.assertNotIn('id="commonplace"', home)
         for page in ("index.html", "research/index.html", "writing/index.html", "commonplace/index.html"):
             self.assertIn('<a href="/commonplace/"', outputs[page])          # both always in the navigation
             self.assertIn('<a href="/writing/"', outputs[page])
@@ -672,13 +672,14 @@ class SiteBuildTests(unittest.TestCase):
         for url in ("/writing/", "/commonplace/", "/commonplace/topics/signal-processing/"):
             self.assertIn(f"<loc>https://garrettthrash.com{url}</loc>", outputs["sitemap.xml"])
 
-    def test_three_published_entries_appear_everywhere(self):
+    def test_published_entries_stay_in_commonplace(self):
         outputs, _ = self.build_site(THREE)
         for path in ("commonplace/index.html", "commonplace/paths/fixture-path/index.html", "commonplace/feed.xml",
                      *(f"commonplace/{slug}/index.html" for slug in THREE)):
             self.assertIn(path, outputs)
         self.assertIn('<a href="/commonplace/">Commonplace</a>', outputs["research/index.html"])
-        self.assertIn('<h2 id="commonplace">Commonplace</h2>', outputs["index.html"])
+        self.assertIn('<a href="/commonplace/">Commonplace</a>', outputs["index.html"])
+        self.assertNotIn('id="commonplace"', outputs["index.html"])
         self.assertIn('href="/commonplace/feed.xml"', outputs["research/index.html"])
         self.assertNotIn('href="/feed.xml"', outputs["research/index.html"])      # no posts, no writing feed
         index = outputs["commonplace/index.html"]
@@ -709,7 +710,8 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual([e.slug for e in book.entries], ["fixture-a", "fixture-b"])   # drafts unread outside preview
         self.assertIn("commonplace/fixture-a/index.html", outputs)
         self.assertIn("commonplace/feed.xml", outputs)
-        self.assertIn("/commonplace/fixture-a/", outputs["index.html"])
+        self.assertIn("/commonplace/fixture-a/", outputs["commonplace/index.html"])
+        self.assertNotIn("/commonplace/fixture-a/", outputs["index.html"])
 
     def test_posts_here_and_elsewhere(self):
         outputs, _ = self.build_site({}, posts=POSTS)
@@ -756,7 +758,8 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn("fixture-d.md: 1 CHECK comment(s)", err.getvalue())
         self.assertIn("Draft • Note", outputs["commonplace/fixture-d/index.html"])
         self.assertIn('<a href="/commonplace/">Commonplace</a>', outputs["index.html"])
-        self.assertIn("/commonplace/fixture-d/", outputs["index.html"])
+        self.assertIn("/commonplace/fixture-d/", outputs["commonplace/index.html"])
+        self.assertNotIn("/commonplace/fixture-d/", outputs["index.html"])
 
 
 SNIPPET_ENTRY = ("---\ntitle: Band power\nsummary: One sentence.\ntype: code\ntopics: [signal-processing]\n"

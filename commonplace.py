@@ -12,7 +12,7 @@ Sources:
 
 Entry front matter:
     title: Band power and the aperiodic exponent
-    summary: One sentence, used on Home, in search results and in the feed.
+    summary: One sentence, used with thumbnails, in search results and in the feed.
     type: note                       note, derivation, code or reading; or a list: [derivation, code]
     topics: [signal-processing]      topic slugs from commonplace/index.md
     added: 2027-01-12

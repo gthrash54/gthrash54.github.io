@@ -58,7 +58,7 @@ Generated files (`index.html`, `*/index.html`, `sitemap.xml`, the three redirect
 
 **A project.** Copy `pages/projects/ai-evidence-screening.md`, edit it, and add an entry under Tools in `pages/research.md`.
 
-**Home.** `pages/home.md` holds the hero and the closed-loop strip as raw HTML, then Markdown. Its Research list is a `:::: cards` block of `::: card` items (first paragraph the dates, then the linked title, then the place). Three tokens fill the rest from other sources: `<!-- pubs:compact key ... -->` (Selected Publications, from the bibliography), `<!-- writing:recent -->` and `<!-- commonplace:recent -->` (each its heading and up to three newest items, or "Coming soon.").
+**Home.** `pages/home.md` holds the hero and the closed-loop strip as raw HTML, then Markdown. Its Research list is a `:::: cards` block of `::: card` items (first paragraph the dates, then the linked title, then the place). `<!-- pubs:compact key ... -->` fills Selected Publications from the bibliography. `<!-- writing:recent -->` adds the Writing heading and up to three recent posts, or "Coming soon." when empty.
 
 **A CV-style entry** in any page:
 
@@ -135,7 +135,7 @@ The page shows the credit from the `data` block, e.g. "Data: Dataset name, recor
 
     ---
     title: Band power and the aperiodic exponent
-    summary: One sentence, shown on Home and in the feed.
+    summary: One sentence, used in the feed and alongside entry thumbnails.
     type: derivation           # note, derivation, code or reading; or a list: [derivation, code]
     topics: [signal-processing]
     added: 2027-01-12

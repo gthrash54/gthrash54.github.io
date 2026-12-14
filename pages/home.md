@@ -97,5 +97,3 @@ Enzyme Kinetics Research, Birmingham-Southern College
 [All publications](/publications/)
 
 <!-- writing:recent -->
-
-<!-- commonplace:recent -->

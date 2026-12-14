@@ -34,8 +34,8 @@ Tokens a page body can use; they are replaced after pandoc renders the page:
                                     the title linked to its DOI (or PubMed), the first author
     {{pub_count}}                   number of peer-reviewed publications
     {{now}}                         the `now:` month spelled out, e.g. "October 2026"
-    <!-- writing:recent -->         a Writing section: its heading and the newest HOME_RECENT
-    <!-- commonplace:recent -->     posts or entries, or "Coming soon." (Home uses both)
+    <!-- writing:recent -->         the Writing heading and newest posts, or "Coming soon."
+    <!-- commonplace:recent -->     the Commonplace heading and newest entries, or "Coming soon."
 
 Publications come from the Better BibTeX export named in site.json (the same file the LaTeX CV
 uses). The rules mirror the CV: "Correction to:" errata dropped, newest first, owner in bold.
@@ -102,7 +102,7 @@ OWNER = "Thrash"           # family name set in bold in author lists
 MAX_AUTHORS = 15           # longer author lists become: first 3, the owner, et al.
 LEAD_AUTHORS = 3
 NOW_MAX_DAYS = 90          # warn when the About page's Now section is older than this
-HOME_RECENT = 3            # newest posts and entries in Home's Writing and Commonplace sections
+HOME_RECENT = 3            # maximum items per recent section
 WORDS_PER_MINUTE = 230     # reading speed for a post's "N min read"
 
 JSONLD = {
@@ -456,7 +456,7 @@ def writing_recent(posts: list[Post]) -> str:
 
 
 def commonplace_recent(entries: tuple[cp.Entry, ...]) -> str:
-    """Home's Commonplace section: the newest entries."""
+    """The newest entries for the optional Commonplace section."""
     return recent_section("Commonplace", "commonplace",
                           [entry_card(e) for e in cp.newest_first(entries)[:HOME_RECENT]],
                           "/commonplace/", "All entries")
