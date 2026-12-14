@@ -95,6 +95,16 @@ Python
 :::
 
 ::: entry
+12/2026
+
+**Policy Redline**\
+*Agentically engineered by me.* Python, Claude, XML, pytest
+
+- Developed a Claude skill that identifies policy changes affecting institutional bylaws and generates tracked Word revisions for human approval. Adopted by staff at the UAB Heersink School of Medicine.
+- Achieved 97.6% recall and 97.7% precision across 17 held-out evaluation cases.
+:::
+
+::: entry
 2026
 
 **[DBS recording inventory and derivatives](/projects/dbs-recording-inventory/)**\
