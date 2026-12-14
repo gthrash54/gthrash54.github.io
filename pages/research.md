@@ -92,6 +92,7 @@ Python
 
 - Built an open-source tool that turns Zoom recordings and transcripts into Obsidian notes using a local language model.
 - Linked decisions, action items, and deadlines to transcript excerpts for verification. Developed 1,199 automated tests.
+- Automated Zoom recap filing across Obsidian and Dropbox using Outlook calendar events, with duplicate detection, automatic retries, and human review of ambiguous matches.
 :::
 
 ::: entry
