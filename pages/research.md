@@ -82,6 +82,9 @@ Python
 
 **[Personal AI infrastructure for research and medical education](/projects/ai-infrastructure/)**\
 *Agentically engineered by me* • Python, SQLite, systemd, Codex, Claude Code
+
+- Automated research paper filing in Obsidian and Dropbox with PubMed and arXiv metadata verification.
+- Built an isolated execution environment for autonomous research software development with restricted access and data integrity checks.
 :::
 
 ::: entry
