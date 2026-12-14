@@ -114,6 +114,15 @@ Python
 :::
 
 ::: entry
+12/2026
+
+**Carbon Calm**\
+*Agentically engineered by me.* Python, CIELAB, pytest
+
+- Developed five VS Code themes with automated validation of syntax highlighting, color separation, and minimum contrast ratios across 78 tests.
+:::
+
+::: entry
 2026
 
 **[DBS recording inventory and derivatives](/projects/dbs-recording-inventory/)**\
