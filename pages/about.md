@@ -207,6 +207,17 @@ Posters and abstracts are listed with the [publications](/publications/#posters)
 ## Teaching {#teaching}
 
 ::: entry
+Spring 2027 (exp.)
+
+**Developing the Medical Learner, UAB Heersink School of Medicine**\
+Program Coordinator II, Office of Medical Student Services
+
+- Instructional support for a spring remediation course for first-year medical students, taught by Drs. Will Brooks and Brook Hubner: in-person active-learning sessions on prioritizing foundational science content, learning-science labs, and professional development.
+- Curriculum development for the course.
+- Holistic one-on-one coaching for students in remediation, guiding individual development plans across learning strategies, professional development, and personal well-being.
+:::
+
+::: entry
 2026 – present
 
 **Office of Medical Student Services, UAB Heersink School of Medicine**\
