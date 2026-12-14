@@ -105,6 +105,15 @@ Python
 :::
 
 ::: entry
+12/2026
+
+**[Neural Ridge](https://github.com/gthrash54/neural-ridge)**\
+*Agentically engineered by me.* Python, NumPy, Skia, FFmpeg
+
+- Developed a seamless 30-second 4K animated wallpaper visualizing 120 synthetic neural response traces, including stimulation artifacts and damped oscillations.
+:::
+
+::: entry
 2026
 
 **[DBS recording inventory and derivatives](/projects/dbs-recording-inventory/)**\
