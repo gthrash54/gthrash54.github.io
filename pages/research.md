@@ -85,6 +85,16 @@ Python
 :::
 
 ::: entry
+11/2026 – 12/2026
+
+**[znote, Local AI Meeting Assistant](https://github.com/gthrash54/zoom-notetaker)**\
+*Agentically engineered by me.* Python, Whisper, Ollama, SQLite
+
+- Built an open-source tool that turns Zoom recordings and transcripts into Obsidian notes using a local language model.
+- Linked decisions, action items, and deadlines to transcript excerpts for verification. Developed 1,199 automated tests.
+:::
+
+::: entry
 2026
 
 **[DBS recording inventory and derivatives](/projects/dbs-recording-inventory/)**\
