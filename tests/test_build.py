@@ -217,8 +217,8 @@ class PageTests(unittest.TestCase):
         nav = build.nav_html("about")
         self.assertIn('href="/about/" aria-current="page"', nav)
         self.assertEqual(re.findall(r'href="([^"]+)"', nav),
-                         ["/research/", "/commonplace/", "/writing/", "/about/", "/cv.pdf"])
-        self.assertIn('href="/commonplace/" aria-current="page">Commonplace', build.nav_html("commonplace"))
+                         ["/research/", "/publications/", "/writing/", "/about/", "/cv.pdf"])
+        self.assertIn('href="/publications/" aria-current="page">Publications', build.nav_html("publications"))
         self.assertEqual(build.nav_html("").count("aria-current"), 0)
 
     def test_no_publishing_thresholds(self):
@@ -617,7 +617,7 @@ class SiteBuildTests(unittest.TestCase):
     """The whole build, with real pandoc, run on a two-page fixture site, temporary posts and a temporary book."""
 
     def build_site(self, entries: dict[str, str], drafts: dict[str, str] | None = None,
-                   preview: bool = False, posts: dict[str, str] | None = None) -> tuple[dict[str, str], build.cp.Book]:
+                   preview: bool = False, posts: dict[str, str] | None = None) -> tuple[dict[str, str], build.cp.Book | None]:
         """build.build() with the pages, posts, book and bibliography swapped for fixtures."""
         with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as patches:
             book_dir, entries_dir, drafts_dir = make_book(Path(tmp), entries, drafts,
@@ -647,8 +647,8 @@ class SiteBuildTests(unittest.TestCase):
         self.assertLess(home.index("pubs:compact"), home.index("writing:recent"))
         self.assertNotIn("commonplace:recent", home)
 
-    def test_empty_site_builds_the_structure_and_says_coming_soon(self):
-        outputs, _ = self.build_site({})
+    def test_empty_preview_builds_the_structure_and_says_coming_soon(self):
+        outputs, _ = self.build_site({}, preview=True)
         for path in ("writing/index.html", "commonplace/index.html", "commonplace/topics/signal-processing/index.html",
                      "commonplace/topics/statistics/index.html"):
             self.assertIn(path, outputs)
@@ -664,7 +664,7 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn('<h2 id="writing">Writing</h2>\n<p>Coming soon.</p>', home)
         self.assertNotIn('id="commonplace"', home)
         for page in ("index.html", "research/index.html", "writing/index.html", "commonplace/index.html"):
-            self.assertIn('<a href="/commonplace/"', outputs[page])          # both always in the navigation
+            self.assertIn('<a href="/publications/"', outputs[page])
             self.assertIn('<a href="/writing/"', outputs[page])
             self.assertNotIn('rel="alternate"', outputs[page])               # no feeds to link to
             self.assertIn('class="margin-neurons" aria-hidden="true"', outputs[page])
@@ -672,13 +672,13 @@ class SiteBuildTests(unittest.TestCase):
         for url in ("/writing/", "/commonplace/", "/commonplace/topics/signal-processing/"):
             self.assertIn(f"<loc>https://garrettthrash.com{url}</loc>", outputs["sitemap.xml"])
 
-    def test_published_entries_stay_in_commonplace(self):
-        outputs, _ = self.build_site(THREE)
+    def test_local_notebook_preview(self):
+        outputs, _ = self.build_site(THREE, preview=True)
         for path in ("commonplace/index.html", "commonplace/paths/fixture-path/index.html", "commonplace/feed.xml",
                      *(f"commonplace/{slug}/index.html" for slug in THREE)):
             self.assertIn(path, outputs)
-        self.assertIn('<a href="/commonplace/">Commonplace</a>', outputs["research/index.html"])
-        self.assertIn('<a href="/commonplace/">Commonplace</a>', outputs["index.html"])
+        self.assertNotIn('<a href="/commonplace/">Commonplace</a>', outputs["research/index.html"])
+        self.assertNotIn('<a href="/commonplace/">Commonplace</a>', outputs["index.html"])
         self.assertNotIn('id="commonplace"', outputs["index.html"])
         self.assertIn('href="/commonplace/feed.xml"', outputs["research/index.html"])
         self.assertNotIn('href="/feed.xml"', outputs["research/index.html"])      # no posts, no writing feed
@@ -703,15 +703,15 @@ class SiteBuildTests(unittest.TestCase):
         self.assertIn("<math", page)                             # math rendered to MathML
         self.assertIn('Previous: <a href="/commonplace/fixture-b/">', page)
 
-    def test_fewer_than_three_entries_are_published(self):
-        """The old rule hid the book until three entries were published; now any entry shows."""
-        two = {slug: THREE[slug] for slug in ("fixture-a", "fixture-b")}
-        outputs, book = self.build_site(two, {"broken": "---\ntitle: x\n---\n"})
-        self.assertEqual([e.slug for e in book.entries], ["fixture-a", "fixture-b"])   # drafts unread outside preview
-        self.assertIn("commonplace/fixture-a/index.html", outputs)
-        self.assertIn("commonplace/feed.xml", outputs)
-        self.assertIn("/commonplace/fixture-a/", outputs["commonplace/index.html"])
-        self.assertNotIn("/commonplace/fixture-a/", outputs["index.html"])
+    def test_public_site_excludes_local_notebook_even_when_populated(self):
+        outputs, book = self.build_site(THREE, {"broken": "---\ntitle: x\n---\n"}, posts=POSTS)
+        self.assertIsNone(book)
+        for path, body in outputs.items():
+            self.assertFalse(path.startswith("commonplace/"), path)
+            self.assertNotIn("/commonplace/", body, path)
+        self.assertIn('href="/publications/"', outputs["index.html"])
+        self.assertIn('href="/feed.xml"', outputs["index.html"])
+        self.assertIn("feed.xml", outputs)
 
     def test_posts_here_and_elsewhere(self):
         outputs, _ = self.build_site({}, posts=POSTS)
@@ -757,7 +757,7 @@ class SiteBuildTests(unittest.TestCase):
             outputs, book = self.build_site({}, draft, preview=True)
         self.assertIn("fixture-d.md: 1 CHECK comment(s)", err.getvalue())
         self.assertIn("Draft • Note", outputs["commonplace/fixture-d/index.html"])
-        self.assertIn('<a href="/commonplace/">Commonplace</a>', outputs["index.html"])
+        self.assertNotIn('<a href="/commonplace/">Commonplace</a>', outputs["index.html"])
         self.assertIn("/commonplace/fixture-d/", outputs["commonplace/index.html"])
         self.assertNotIn("/commonplace/fixture-d/", outputs["index.html"])
 

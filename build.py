@@ -10,13 +10,8 @@ Sources and what they become:
                                    empty); writing/<slug>/index.html for each post hosted here, and
                                    feed.xml once anything is published (a post with `draft: true`
                                    is not)
-    commonplace/index.md and    -> commonplace/index.html and commonplace/topics/<topic>/index.html,
-    commonplace/entries/*.md       always; commonplace/<slug>/index.html, commonplace/paths/<slug>/
-                                   index.html and commonplace/feed.xml once entries exist (see
-                                   commonplace.py for the entry format)
 Also generated: redirect pages for the old addresses, sitemap.xml, build-manifest.txt.
-Writing and Commonplace are always in the navigation; their feed links appear in every page's head
-only once they have items.
+The Writing feed link appears once a post is published. Commonplace is local preview only.
 
 Page front matter: `title` and `description` (required), `nav` (the current nav item),
 `heading: false` (the page writes its own h1), `jsonld: true` (home only),
@@ -45,7 +40,6 @@ Usage:
                                   last build made that this one did not, update build-manifest.txt
     python3 build.py --preview    build everything, drafts included (writing drafts and
                                   drafts/commonplace/), into drafts/_site, which git ignores.
-                                  Writing and Commonplace show whenever they have anything.
                                   Never writes into the repository root, never touches the
                                   manifest, never prunes. preview.sh serves it with tools/serve.py.
 Needs Python 3.10+ and pandoc.
@@ -509,7 +503,7 @@ def substitute(text: str, values: dict[str, str], where: str) -> str:
     return re.sub(r"\{\{(\w+)\}\}", value, text)
 
 
-NAV = [("Research", "/research/", "research"), ("Commonplace", "/commonplace/", "commonplace"),
+NAV = [("Research", "/research/", "research"), ("Publications", "/publications/", "publications"),
        ("Writing", "/writing/", "writing"), ("About &amp; CV", "/about/", "about"), ("CV (PDF)", "/cv.pdf", "")]
 
 
@@ -1120,7 +1114,7 @@ def feed_links(writing: bool, commonplace: bool) -> str:
     return "".join(links)
 
 
-def build(preview: bool = False) -> tuple[dict[str, str], Bib, list[Post], cp.Book]:
+def build(preview: bool = False) -> tuple[dict[str, str], Bib, list[Post], cp.Book | None]:
     """Render the whole site into a {path: contents} map without writing anything.
 
     With preview, drafts are included (writing drafts and drafts/commonplace/).
@@ -1132,23 +1126,28 @@ def build(preview: bool = False) -> tuple[dict[str, str], Bib, list[Post], cp.Bo
     posts = read_posts(POSTS, include_drafts=preview)
     if preview:   # drafts/writing/ is gitignored, so unpublished essays never reach the public repository
         posts = sorted(posts + read_posts(DRAFT_POSTS, include_drafts=True), key=lambda p: (p.date, p.slug), reverse=True)
-    book = read_book(preview, BOOK, ENTRIES, DRAFT_ENTRIES)
+    # Never publish a local notebook, even if its sources are present.
+    book = read_book(True, BOOK, ENTRIES, DRAFT_ENTRIES) if preview and (BOOK / "index.md").is_file() else None
     base = (TEMPLATES / "base.html").read_text(encoding="utf-8")
     common = {
         "css_version": hashlib.sha1((ROOT / "style.css").read_bytes()).hexdigest()[:8],
-        "feed_link": feed_links(bool(posts), bool(book.entries)),
+        "feed_link": feed_links(bool(posts), bool(book and book.entries)),
     }
-    sections = {"writing": writing_recent(posts), "commonplace": commonplace_recent(book.entries)}
+    sections = {"writing": writing_recent(posts)}
+    if book:
+        sections["commonplace"] = commonplace_recent(book.entries)
     outputs, urls = build_pages(base, pubs, sections, common)
     writing, writing_urls = build_writing(base, pubs, posts, common)
     merge(outputs, writing)
-    commonplace, book_urls = build_commonplace(base, pubs, book, common)
-    merge(outputs, commonplace)
+    if book:
+        commonplace, book_urls = build_commonplace(base, pubs, book, common)
+        merge(outputs, commonplace)
+        urls.extend(book_urls)
     merge(outputs, {old: redirect_html(new, sections) for old, (new, sections) in REDIRECTS.items()})
     targets = [new for new, sections in REDIRECTS.values()] + [t for _, s in REDIRECTS.values() for t in s.values()]
     if (missing := missing_anchors(outputs, targets)):
         raise BuildError(f"redirects point at missing pages or anchors: {', '.join(missing)}")
-    merge(outputs, {"sitemap.xml": sitemap_xml(urls + writing_urls + book_urls)})
+    merge(outputs, {"sitemap.xml": sitemap_xml(urls + writing_urls)})
     return outputs, pubs, posts, book
 
 
@@ -1166,9 +1165,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"build.py: {err}", file=sys.stderr)
         return 1
     if args.preview:
-        drafts = sum(e.draft for e in book.entries)
+        extra = f"{len(book.entries)} local entries. " if book else ""
         print(f"preview: {len(outputs)} files in {rel(PREVIEW_OUT)}; {len(posts)} posts (drafts included); "
-              f"{len(book.entries)} commonplace entries ({drafts} drafts). Serve with: python3 tools/serve.py 8000")
+              f"{extra}Serve with: python3 tools/serve.py 8000")
         return 0
     changed = write_outputs(outputs)
     removed = prune_stale(outputs)
@@ -1177,7 +1176,7 @@ def main(argv: list[str] | None = None) -> int:
     for path in removed:
         print("removed", path)
     print(f"{len(outputs)} files; {len(pubs)} publications; {len(posts)} published posts; "
-          f"{len(book.entries)} commonplace entries; {len(changed)} updated, {len(removed)} removed.")
+          f"{len(changed)} updated, {len(removed)} removed.")
     return 0
 
 

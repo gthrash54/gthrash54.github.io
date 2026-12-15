@@ -1,7 +1,7 @@
 ---
 title: Publications
 description: Peer-reviewed publications, manuscripts in press and under review, and posters by Garrett W. Thrash.
-nav: research
+nav: publications
 ---
 
 ## Peer-Reviewed Publications
