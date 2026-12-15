@@ -62,7 +62,7 @@ The public build excludes Commonplace, and Git ignores its former source folder.
 
 **Teaching.** Keep roles, lectures, and mentorship in `pages/teaching.md`. About retains the old `#teaching` anchor and links to the full page.
 
-**Home.** `pages/home.md` holds the hero and the closed-loop strip as raw HTML, then Markdown. Research and Teaching use `:::: cards` blocks with a label and a linked topic per item. `<!-- pubs:compact key ... -->` fills Selected Publications from the bibliography. `<!-- writing:recent -->` adds Recent Writing with up to three published posts.
+**Home.** `pages/home.md` holds the hero and the closed-loop strip as raw HTML, then Markdown. Research and Teaching use definition lists with a linked topic followed by the role or affiliation. Keep the project details and software on this site so readers can find them without a separate lab site. `<!-- pubs:compact key ... -->` fills Selected Publications from the bibliography. `<!-- writing:recent -->` adds Recent Writing with up to three published posts.
 
 **A CV-style entry** in any page:
 

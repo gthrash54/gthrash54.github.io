@@ -12,9 +12,9 @@ nav: research
 **Walker Lab, UAB Neurology**\
 Dr. Harrison Walker · Planned dissertation laboratory
 
-- Intraoperative recordings from the subthalamic nucleus
+- Analysis of subthalamic nucleus recordings made during deep brain stimulation (DBS) surgery
 - Signal processing and machine learning to characterize evoked resonant neural activity (ERNA)
-- Neural signals for adaptive deep brain stimulation (DBS) and brain–computer interfaces
+- Neural signals for adaptive DBS and brain–computer interfaces
 :::
 
 ### DBS Software {#tools}
@@ -31,8 +31,9 @@ Dr. Harrison Walker · Planned dissertation laboratory
 **Holland Clinical Research Lab, UAB Neurosurgery**\
 Dr. Marshall Holland
 
-- Deep brain and spinal cord stimulation for restless legs syndrome
-- Clinical trials of neuromodulation for drug-resistant hypertension
+- Systematic reviews of deep brain and spinal cord stimulation for restless legs syndrome
+- Retrospective study of restless legs symptoms and sleep after spinal cord stimulation for chronic pain
+- Review of clinical trials of neuromodulation for drug-resistant hypertension
 :::
 
 <!-- pubs:compact Thrash.etal2026TherapeuticDeep wang2026spicor -->
@@ -45,16 +46,16 @@ Dr. Marshall Holland
 **Global Neurosurgery Research Group, Mission:Brain Foundation**\
 Lead Advisor since July 2026 · Director, 2024 to July 2026
 
-- National and international policy on access to neurosurgical care
-- Role of nongovernmental organizations in global neurosurgery
+- Scoping reviews of national policy and the role of nongovernmental organizations in global neurosurgery
+- Research mentorship and manuscript review for the international team
 :::
 
 <!-- pubs:compact toussaint2026scorev -->
 
 ## Neurosurgical Outcomes {#neurosurgery}
 
-- Single- versus multi-pedicle embolization for nonacute subdural hematoma
-- Treatment outcomes in children with cerebral vascular malformations
+- Multicenter registry study of single- versus multi-pedicle embolization for nonacute subdural hematoma
+- Systematic reviews of treatment outcomes in children with cerebral vascular malformations
 
 <!-- pubs:compact Thrash.etal2026MultipedicleSinglepedicle -->
 

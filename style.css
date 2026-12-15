@@ -97,9 +97,9 @@ main > p, .bio p { font-variant-numeric: oldstyle-nums proportional-nums; hyphen
 .card:last-child { border-bottom: 1px solid var(--hair); }
 .card > p { margin: 0; }
 .card > :first-child { font-variant-caps: all-small-caps; letter-spacing: .08em; color: var(--ink-3); font-size: .95rem; font-variant-numeric: lining-nums; }
-.card > :nth-child(2) { margin: .1rem 0 .05rem; font-size: 1.1rem; line-height: 1.3; }
-.card > :nth-child(2) a { color: var(--ink); text-decoration-color: var(--hair); }
-.card > :nth-child(2) a:hover, .card > :nth-child(2) a:focus-visible { color: var(--green); text-decoration-color: var(--green); }
+.card > :nth-child(2), .home dt { margin: .1rem 0 .05rem; font-size: 1.1rem; line-height: 1.3; }
+.card > :nth-child(2) a, .home dt a { color: var(--ink); text-decoration-color: var(--hair); }
+.card > :nth-child(2) a:is(:hover, :focus-visible), .home dt a:is(:hover, :focus-visible) { color: var(--green); text-decoration-color: var(--green); }
 .card > :nth-child(n+3) { color: var(--ink-2); font-size: .98rem; }
 .cards + p { margin-top: .8rem; }
 body:not(.home) h2 + .cards > .card:first-child { border-top: 0; padding-top: .1rem; }   /* the h2's rule is enough */
@@ -125,6 +125,10 @@ body:not(.home) h2 + .cards > .card:first-child { border-top: 0; padding-top: .1
 .home .loopline .trace, .home .loopline .loop, .home .loopline .block { vector-effect: non-scaling-stroke; }
 .home .loopline .sym { font-family: var(--serif); font-style: italic; font-size: 15px; fill: var(--ink-3); }
 .home .loopline .mid { text-anchor: middle; font-size: 18px; fill: var(--ink-2); }
+.home dl { margin: 0 0 .8rem; border-bottom: 1px solid var(--hair); }
+.home dt { border-top: 1px solid var(--hair); padding-top: .65rem; break-after: avoid; }
+.home dd { margin: .15rem 0 .65rem; color: var(--ink-2); font-size: .98rem; }
+.home dd p { margin: 0; }
 .home h2 { border-bottom: 0; padding-bottom: 0; font-size: 1.12rem; letter-spacing: .08em; margin: 2.8rem 0 .7rem; }
 .home h2::after { content: ""; display: block; width: 2.2rem; height: 1px; background: var(--green); margin-top: .45rem; }
 

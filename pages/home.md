@@ -42,25 +42,16 @@ class: home
 
 ## Current Research {#research}
 
-:::: cards
-::: card
-Walker Lab, UAB Neurology
-
 [Intracranial recordings and adaptive deep brain stimulation](/research/#adaptive-dbs)
-:::
-
-::: card
-Holland Clinical Research Lab, UAB Neurosurgery
+:   Walker Lab, UAB Neurology
 
 [Neuromodulation for restless legs syndrome and hypertension](/research/#neuromodulation)
-:::
-
-::: card
-Mission:Brain Foundation
+:   Holland Clinical Research Lab, UAB Neurosurgery
 
 [Global neurosurgery and access to care](/research/#equity)
-:::
-::::
+:   Lead Advisor, Global Neurosurgery Research Group, Mission:Brain Foundation
+
+[Research and software](/research/)
 
 ## Selected Publications
 
@@ -70,18 +61,12 @@ Mission:Brain Foundation
 
 ## Teaching & Mentorship {#teaching}
 
-:::: cards
-::: card
-UAB Heersink School of Medicine
+[Medical student tutoring](/teaching/#medical-education)
+:   Program Coordinator II, UAB Heersink School of Medicine
 
-[Medical student tutoring and course support](/teaching/#medical-education)
-:::
+[Research mentorship](/teaching/#mentorship)
+:   Study design, systematic reviews, meta-analysis, and scientific writing
 
-::: card
-Research mentorship
-
-[Study design, systematic reviews, and scientific writing](/teaching/#mentorship)
-:::
-::::
+[Teaching and lectures](/teaching/)
 
 <!-- writing:recent -->
