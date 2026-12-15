@@ -2,6 +2,11 @@
 title: Publications
 description: Peer-reviewed publications, manuscripts in press and under review, and posters by Garrett W. Thrash.
 nav: publications
+topics:
+  neuromodulation: [Thrash.etal2026TherapeuticDeep, wang2026spicor, thrash2026neures, holland2025adaspi, thrash2024clitri]
+  neurosurgical-outcomes: [Thrash.etal2026MultipedicleSinglepedicle, Sun.etal2026NeighborhoodSocioeconomic, kamath2025psyfun, thrash2025sterad, sun2025assare, thrash2024pednon]
+  global-neurosurgery: [toussaint2026scorev, dossantosrubio2025govpol]
+  health-policy: [feldman2026foralab, dossantosrubio2025govpol, Sun.etal2026NeighborhoodSocioeconomic, sun2025assare]
 ---
 
 ## Peer-Reviewed Publications
@@ -32,6 +37,8 @@ Additional first- and co-authored manuscripts are in preparation, including work
 ::: refs
 - **Thrash GW**. The tortilla gap: why folic acid fortification still skips the grain many Latina mothers eat. *Op-Med (Doximity)*. December 1, 2026. [Read on Op-Med](https://opmed.doximity.com/articles/the-tortilla-gap-why-folic-acid-fortification-still-skips-the-grain-many-latina-mothers-eat).
 :::
+
+[Pediatrics paper](/publications/fortify-alabama/) · [Alabama House Bill 384](/about/#fortification) · [All writing](/writing/)
 
 ## Abstracts and Posters {#posters}
 

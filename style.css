@@ -151,10 +151,37 @@ main ul > li::before { content: "–"; position: absolute; left: 0; }
 
 /* References */
 .ref .t { font-weight: 400; }
+.ref strong, .paper .byline strong { white-space: nowrap; }
 .ids { white-space: nowrap; }
 .ids a { font-variant-caps: all-small-caps; letter-spacing: .04em; margin-left: .35em; }
 .refs ul > li { padding-left: 1.6em; text-indent: -1.6em; }
 .refs ul > li::before { content: none; }
+
+/* Peer-reviewed work stays in bibliography order when filtered. */
+.paper-filters:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin: .6rem 0 1rem; font-size: 1rem; }
+.paper-filters a { padding-block: .1rem; white-space: nowrap; }
+.paper-filters a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
+.paper-filters [role="status"] { color: var(--ink-3); margin-left: auto; }
+.ref .t a { color: var(--ink); text-decoration-color: var(--green-line); }
+.ref .t a:is(:hover, :focus-visible) { color: var(--green); text-decoration-color: currentColor; }
+.card .related-links { margin-top: .25rem; }
+
+/* Publication titles are often long. Use sentence typography instead of small caps. */
+.paper .page-title { font-size: clamp(1.5rem, 4vw, 2rem); font-variant-caps: normal; letter-spacing: 0; font-weight: 600; margin-bottom: .55rem; }
+.paper :is(.journal, .byline, .paper-links) { font-variant-numeric: lining-nums; hyphens: manual; margin: .35rem 0; }
+.paper .byline { color: var(--ink-2); font-size: 1.05rem; line-height: 1.35; }
+.paper summary { cursor: pointer; }
+.paper .byline summary span { padding-left: .35em; }
+.paper .byline summary span, .paper .abstract summary, .paper summary::marker { color: var(--green); }
+.paper .paper-links { display: flex; flex-wrap: wrap; gap: .2rem 1.25rem; font-size: 1rem; margin-bottom: 1.4rem; overflow-wrap: anywhere; }
+.paper .abstract p { font-size: 1.05rem; }
+.paper .abstract strong { margin-right: .35rem; }
+.paper .screening { height: .9rem; margin: .75rem 0 .25rem; }
+.screening-labels { display: flex; justify-content: space-between; color: var(--ink-2); font-size: 1rem; }
+.screening-labels strong { color: var(--green); }
+.timeline { list-style: none; padding: 0; margin: .6rem 0 0; }
+.timeline li { display: grid; gap: 0 1rem; grid-template-columns: 9rem 1fr; border-top: 1px solid var(--hair); padding: .45rem 0; }
+.timeline time { color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
 /* About: portrait */
 .portrait { float: right; width: 9.5rem; margin: .35rem 0 1rem 1.5rem; }
@@ -163,7 +190,7 @@ main ul > li::before { content: "–"; position: absolute; left: 0; }
 .speaker-bio { margin: .6rem 0; }
 .speaker-bio summary { color: var(--green); cursor: pointer; }
 
-/* The three bars share the full review population as their scale. */
+/* Each figure uses a single scale, with the values also available in text. */
 .outcome-figure { margin: 1.5rem 0; border-block: 1px solid var(--green); padding: 1rem 0; break-inside: avoid; }
 .outcome-figure figcaption span { display: block; color: var(--ink-2); font-size: 1rem; }
 .outcome-figure table { border-collapse: collapse; width: 100%; margin: .75rem 0 .4rem; font-size: 1.06rem; line-height: 1.25; font-variant-numeric: tabular-nums lining-nums; }
@@ -230,6 +257,9 @@ math[display="block"] { margin: .9rem 0; overflow-x: auto; overflow-y: hidden; }
   .outcome-figure th:first-child { padding-right: .45rem; }
 }
 @media (max-width: 520px) {
+  .paper-filters:not([hidden]) { column-gap: .85rem; }
+  .timeline li { grid-template-columns: 1fr; }
+  .timeline time { font-size: .95rem; }
   .site-nav { display: grid; grid-template-columns: repeat(3, max-content); justify-items: start; column-gap: clamp(.5rem, 5vw, 1.6rem); }
   .site-nav a { font-size: .98rem; padding-block: .12rem; }
   .home .links { font-size: 1rem; }
@@ -240,6 +270,8 @@ math[display="block"] { margin: .9rem 0; overflow-x: auto; overflow-y: hidden; }
 }
 
 @media print {
+  .paper-filters:not([hidden]) { display: none; }
+  .paper-list [data-topics][hidden] { display: block; }
   :root { --paper: #fff; --ink: #000; --ink-2: #333; --ink-3: #555; --green: #000; --green-line: #000; }
   body { font-size: 11pt; }
   .site-nav, .orn, .margin-neurons, .home .cells, .home .loopline { display: none; }

@@ -119,8 +119,9 @@ UAB Chapter Co-President (2024–2025), Regional Chair of Outreach, and Head of 
 ::: entry
 2024 – present
 
-**Alabama House Bill 384**\
-Advocacy for folic acid fortification of corn masa with the pediatric neurosurgery team at Children's of Alabama
+[**Alabama House Bill 384**]{#fortification}\
+Advocacy for folic acid fortification of corn masa with the pediatric neurosurgery team at Children's of Alabama\
+[Pediatrics paper](/publications/fortify-alabama/) · [The Tortilla Gap](/writing/#the-tortilla-gap)
 :::
 
 ## Selected Talks {#talks}

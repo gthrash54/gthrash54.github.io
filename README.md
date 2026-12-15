@@ -24,6 +24,8 @@ GitHub Pages publishes `main` about a minute after a push.
 | --- | --- |
 | `pages/*.md` | Page sources. `home.md` becomes `index.html`; `research.md` becomes `research/index.html`, and so on |
 | `pages/projects/*.md` | One page per project, at `/projects/<name>/` |
+| `pages/publications/*.md` | One page per featured paper, at `/publications/<name>/` |
+| `publications/filter.js` | Optional topic filters for the peer-reviewed list |
 | `writing/posts/*.md` | Published essays and pieces published elsewhere. See Writing below |
 | `img/` | Santiago Ramón y Cajal's drawings (public domain), traced to SVG: the Purkinje cells on Home and the cortical column in the margin |
 | `drafts/` | Unpublished essays in `drafts/writing/` and preview output in `drafts/_site/`. Git ignores this folder. |
@@ -56,11 +58,15 @@ The public build excludes Commonplace, and Git ignores its former source folder.
 
 **A paper publishes.** Zotero's Better BibTeX export updates `~/Dropbox/CV/publications.bib`. The next build lists it on Publications. Remove it from the In Press or Under Review list in `pages/publications.md`. Use `<!-- pubs:compact thrash2026neures ... -->` for selected papers on Home and Research.
 
+**Topics.** Add the citation key to the relevant lists under `topics` in `pages/publications.md`. A paper can appear in several topics. New imports always appear under All. The full bibliography is available in print and without JavaScript. Topic selections use shareable URLs such as `/publications/?topic=neuromodulation`.
+
+**Featured papers.** Add `pages/publications/<slug>.md` with `paper` set to the bibliography key and a short `description` in the front matter. The build fills in the title, journal, year, authors, and source links. It also links the title to this page wherever the paper appears on Home, Research, and Publications. Include a verified contribution, a figure using published aggregate data, and related papers. Use a verified author abstract or a short summary linked to the published abstract. Only link code released for that study.
+
 **About & CV.** Maintain the short biography, education, appointments, honors, service, talks, and speaker resources in `pages/about.md`. The full CV is the linked PDF.
 
 **A research project.** Copy `pages/projects/ai-evidence-screening.md`, edit it, and link it from the appropriate section in `pages/research.md`.
 
-**Research figure.** The chart in `pages/research.md` uses published aggregate counts from [Thrash et al. (2026)](https://doi.org/10.1016/j.neurom.2026.08.008). The SVG widths match the patient counts in the table. Each bar uses the full review population of 875 as its scale. Outcome groups overlap.
+**Research figure.** The `<!-- figure:dbs -->` marker inserts `templates/dbs-figure.html` on Research and the paper page. The chart uses published aggregate counts from [Thrash et al. (2026)](https://doi.org/10.1016/j.neurom.2026.08.008). The SVG widths match the patient counts in the table. Each bar uses the full review population of 875 as its scale. Outcome groups overlap.
 
 **Teaching.** Keep roles, lectures, and mentorship in `pages/teaching.md`. About retains the old `#teaching` anchor and links to the full page.
 
@@ -99,5 +105,7 @@ The first paragraph is the date column; everything after it sits on the right.
 The page shows the title, then "January 12, 2027 • 4 min read" (words / 230, rounded up), the text, and Previous and Next links to the neighboring essays by date. Images go in `writing/images/` and are referenced as `/writing/images/name.jpg`. Write it in `drafts/writing/<slug>.md` while it is unfinished: git ignores that folder, and the repository and every file in it are public, so a draft in `writing/posts/` can be read even when it is not built. `./preview.sh` shows drafts. To publish, move the file to `writing/posts/` and delete `draft: true` if you used it.
 
 **A piece published elsewhere.** The same front matter plus `external: <url>` and `outlet: <name>` (both are required together), and no body. It is listed under Published Elsewhere, links to the outlet, and has no page here.
+
+**Related reading.** Use an optional `related` map in either kind of post to link to papers or other pages on this site. See `writing/posts/the-tortilla-gap.md`. Link back to the piece with `/writing/#<slug>`. The extra links stay out of the RSS summary.
 
 The build stops on a date that is not YYYY-MM-DD, an `updated` earlier than `date`, or an `external` without an `outlet` (or the reverse), and lists every problem at once.

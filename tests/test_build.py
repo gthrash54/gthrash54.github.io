@@ -86,6 +86,66 @@ class BibTests(unittest.TestCase):
         self.assertTrue(out.startswith("Author0 A, Author1 A, Author2 A, …, <strong>Thrash GW</strong>"))
 
 
+class PublicationPageTests(unittest.TestCase):
+    def setUp(self):
+        self.pubs = build.select_publications(build.parse_bib(BIB))
+        self.article = self.pubs["thrash2026demo"]
+
+    def test_topics_can_overlap_and_untagged_imports_remain_visible(self):
+        pubs = {**self.pubs, "recent": dict(self.article, title="Recent article")}
+        html = build.publication_list(pubs, {"neuromodulation": ["thrash2026demo"],
+                                              "health-policy": ["thrash2026demo"]})
+        self.assertIn('data-topics="neuromodulation health-policy"', html)
+        self.assertIn('data-topics=""', html)
+        self.assertEqual(html.count('class="entry ref"'), 2)
+        self.assertIn('data-topic="all"', html)
+        self.assertNotIn('data-topic="global-neurosurgery"', html)
+        self.assertIn('hidden="hidden"', html.split("</nav>")[0])
+        self.assertNotIn('hidden', html.split("</nav>")[1])
+
+    def test_invalid_topics_and_keys_fail(self):
+        for bad in [{"unknown": []}, {"health-policy": ["typo"]}, {"health-policy": "key"}, ["key"]]:
+            with self.subTest(bad=bad), self.assertRaises(build.BuildError):
+                build.publication_list(self.pubs, bad)
+
+    def test_source_links_and_pubmed_fallback(self):
+        header = build.paper_header(self.article)
+        self.assertIn("41806217/#abstract", header)
+        self.assertIn("https://doi.org/10.1007/x", header)
+        self.assertNotIn("Search PubMed", header)
+        header = build.paper_header(dict(self.article, eprint=""))
+        self.assertIn("?term=10.1007%2Fx%5Bdoi%5D", header)
+        self.assertEqual(header.count('href="https://doi.org/10.1007/x"'), 1)
+        self.assertNotIn("41806217", header)
+
+    @unittest.skipUnless(shutil.which("pandoc"), "needs pandoc")
+    def test_paper_page_supplies_links_and_rejects_duplicate_sources(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(build, "PAGES", Path(folder)):
+            papers = build.PAGES / "publications"
+            papers.mkdir()
+            (build.PAGES / "home.md").write_text("---\ntitle: Home\ndescription: Home\n---\n"
+                                                  "<!-- pubs:compact thrash2026demo -->\n")
+            (build.PAGES / "publications.md").write_text("---\ntitle: Publications\ndescription: Papers\n"
+                                                          "topics:\n  neuromodulation: [thrash2026demo]\n"
+                                                          "---\n<!-- pubs:all -->\n")
+            source = "---\npaper: thrash2026demo\ndescription: Review\n---\nBody text.\n"
+            (papers / "demo.md").write_text(source)
+            args = ("{{heading}}{{body}}", self.pubs, {}, {"css_version": "1", "feed_link": ""})
+            outputs, urls = build.build_pages(*args)
+            self.assertIn("/publications/demo/", urls)
+            for path in ("index.html", "publications/index.html"):
+                self.assertIn('href="/publications/demo/"', outputs[path])
+            self.assertIn('data-topics="neuromodulation"', outputs["publications/index.html"])
+            page = outputs["publications/demo/index.html"]
+            self.assertEqual(page.count("<h1"), 1)
+            self.assertIn("Therapeutic Deep Brain Stimulation", page)
+            self.assertIn("Body text.", page)
+            self.assertNotIn("site_url", self.article)
+            (papers / "duplicate.md").write_text(source)
+            with self.assertRaisesRegex(build.BuildError, "duplicate paper"):
+                build.build_pages(*args)
+
+
 class CompactTests(unittest.TestCase):
     """<!-- pubs:compact ... -->: journal and year, the linked title, the first author."""
 
@@ -366,6 +426,16 @@ class WritingTests(unittest.TestCase):
         self.assertEqual(build.post_problems({**good, "updated": "2027-01-01"}), ["`updated` is earlier than `date`"])
         self.assertEqual(build.post_problems({**good, "external": "https://x.org/"}),
                          ["`external` and `outlet` go together: give both or neither"])
+
+    def test_related_reading_links(self):
+        meta = {"title": "T", "summary": "S", "date": "2027-01-12",
+                "related": {"Research & service": "/about/#service"}}
+        self.assertFalse(build.post_problems(meta))
+        card = build.post_card(build.make_post(Path("op-ed.md"), meta))
+        self.assertIn('id="op-ed"', card)
+        self.assertIn('href="/about/#service">Research &amp; service</a>', card)
+        for url in ["//example.org", "https://example.org", "../drafts/"]:
+            self.assertTrue(build.post_problems(dict(meta, related={"Link": url})))
 
     def test_make_post(self):
         p = build.make_post(Path("a-post.md"), {"title": "T", "summary": "S", "date": "2027-01-12",

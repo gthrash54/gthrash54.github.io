@@ -32,32 +32,9 @@ Dr. Marshall Holland
 - Review of clinical trials of neuromodulation for drug-resistant hypertension
 :::
 
-```{=html}
-<figure class="outcome-figure" aria-labelledby="outcome-title">
-  <figcaption>
-    <strong id="outcome-title">Restless legs syndrome after deep brain stimulation</strong>
-    <span>Systematic review of 18 studies with 875 patients</span>
-  </figcaption>
-  <table aria-label="Studies and patients contributing to each outcome">
-    <thead>
-      <tr><th scope="col">Outcome</th><th scope="col">Studies</th><th scope="col">Patients</th></tr>
-    </thead>
-    <tbody>
-      <tr><th scope="row">Levodopa equivalent dose</th><td>10</td>
-        <td><span class="sample"><svg aria-hidden="true" viewBox="0 0 875 10" preserveAspectRatio="none"><rect width="745" height="10"/></svg>745</span></td></tr>
-      <tr><th scope="row">Symptom severity (IRLS)</th><td>10</td>
-        <td><span class="sample"><svg aria-hidden="true" viewBox="0 0 875 10" preserveAspectRatio="none"><rect width="479" height="10"/></svg>479</span></td></tr>
-      <tr><th scope="row">New onset of restless legs syndrome</th><td>3</td>
-        <td><span class="sample"><svg aria-hidden="true" viewBox="0 0 875 10" preserveAspectRatio="none"><rect width="227" height="10"/></svg>227</span></td></tr>
-    </tbody>
-  </table>
-  <p>Patients could contribute to more than one outcome.</p>
-  <p>Ten studies reported symptom scores before and after DBS. The weighted mean change on the International Restless Legs Syndrome Rating Scale (IRLS, 0–40) was −9.6 points.</p>
-  <cite><a href="https://doi.org/10.1016/j.neurom.2026.08.008">Thrash et al., Neuromodulation (2026)</a></cite>
-</figure>
-```
+<!-- figure:dbs -->
 
-<!-- pubs:compact Thrash.etal2026TherapeuticDeep wang2026spicor -->
+<!-- pubs:compact Thrash.etal2026TherapeuticDeep wang2026spicor thrash2026neures -->
 
 ## Global Neurosurgery and Access to Care {#equity}
 
@@ -79,6 +56,12 @@ Lead Advisor since July 2026 · Director, 2024 to July 2026
 - Systematic reviews of treatment outcomes in children with cerebral vascular malformations
 
 <!-- pubs:compact Thrash.etal2026MultipedicleSinglepedicle -->
+
+## Health Policy {#health-policy}
+
+<!-- pubs:compact feldman2026foralab -->
+
+[Alabama House Bill 384](/about/#fortification) · [The Tortilla Gap](/writing/#the-tortilla-gap)
 
 [All publications](/publications/)
 

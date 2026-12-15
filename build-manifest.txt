@@ -6,7 +6,11 @@ projects/ai-evidence-screening/index.html
 projects/dbs-recording-inventory/index.html
 projects/neuroeval/index.html
 publications.html
+publications/dbs-restless-legs/index.html
+publications/fortify-alabama/index.html
 publications/index.html
+publications/mma-embolization/index.html
+publications/spinal-stimulation/index.html
 research.html
 research/index.html
 sitemap.xml
