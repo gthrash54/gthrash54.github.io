@@ -11,12 +11,6 @@ In use
 :::
 
 ::: entry
-Role
-
-I directed AI coding agents to build the inventory tools.
-:::
-
-::: entry
 Stack
 
 Python

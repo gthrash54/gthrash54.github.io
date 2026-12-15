@@ -11,12 +11,6 @@ In use
 :::
 
 ::: entry
-Role
-
-I directed AI coding agents to build the screening pipeline.
-:::
-
-::: entry
 Stack
 
 Python, Claude Code agents, Covidence

@@ -25,11 +25,9 @@ In a closed-loop system, the controller uses a recorded neural signal to adjust 
 ## Software for DBS recordings
 
 - [DBS recording inventory](/projects/dbs-recording-inventory/) catalogs leads, contacts, and signal streams.
-- [clean_dbs](https://github.com/gthrash54/clean_dbs) loads and cleans intraoperative recordings.
+- [clean_dbs](https://github.com/gthrash54/clean_dbs) loads and cleans intraoperative recordings across TDT and BrainVision surgical rigs (2,613 recordings from 371 patients across 26 cohorts on UAB's Cheaha cluster).
 - [preprocess_dbs](https://github.com/gthrash54/preprocess_dbs) processes signals with MNE-Python.
 - [analyze_dbs](https://github.com/gthrash54/analyze_dbs) measures evoked responses, including ERNA. In development.
-
-I directed AI coding agents to build the recording inventory.
 
 ## Related clinical research
 

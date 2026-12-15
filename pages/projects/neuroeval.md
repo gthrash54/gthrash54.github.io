@@ -13,12 +13,6 @@ Working release
 :::
 
 ::: entry
-Role
-
-I directed AI coding agents to build the benchmark.
-:::
-
-::: entry
 Stack
 
 Python, NumPy, SciPy, pytest
