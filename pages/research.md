@@ -5,7 +5,7 @@ nav: research
 class: research-index
 ---
 
-My research spans two connected fronts: decoding intraoperative brain recordings for adaptive deep brain stimulation in Dr. Harrison Walker’s lab, and clinical outcomes and policy research expanding access to neurosurgical care.
+My research spans two connected fronts: decoding intraoperative brain recordings for adaptive deep brain stimulation in Dr. Harrison Walker’s lab, and clinical outcomes and policy research expanding access to neurological care.
 
 ## Research Areas
 
