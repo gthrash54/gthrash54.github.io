@@ -1,5 +1,7 @@
 ---
 paper: feldman2026foralab
+thumbnail: timeline
+search_terms: folic acid fortification HB 384 tortilla spina bifida
 description: Alabama’s corn masa fortification law, the Pediatrics paper on the legislative effort, and The Tortilla Gap in Doximity Op-Med.
 ---
 
@@ -23,4 +25,4 @@ The paper describes how bilingual outreach to Hispanic families and consultation
 
 <!-- pubs:compact dossantosrubio2025govpol toussaint2026scorev -->
 
-[Health policy](/research/#health-policy) · [All papers in this area](/publications/?topic=health-policy#peer-reviewed-publications)
+[Health policy](/research/health-policy/) · [All papers in this area](/publications/?topic=health-policy#peer-reviewed-publications)

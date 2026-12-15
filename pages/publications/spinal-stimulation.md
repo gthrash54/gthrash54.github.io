@@ -1,5 +1,7 @@
 ---
 paper: thrash2026neures
+thumbnail: screening
+search_terms: SCS RLS
 description: A systematic review of 54 studies on neuromodulation for restless legs syndrome, including spinal cord stimulation.
 ---
 
@@ -23,4 +25,4 @@ The review examined spinal cord stimulation, deep brain stimulation, and other f
 
 <!-- pubs:compact Thrash.etal2026TherapeuticDeep wang2026spicor holland2025adaspi -->
 
-[Clinical neuromodulation](/research/#neuromodulation) · [All papers in this area](/publications/?topic=neuromodulation#peer-reviewed-publications)
+[Clinical neuromodulation](/research/neuromodulation/) · [All papers in this area](/publications/?topic=neuromodulation#peer-reviewed-publications)

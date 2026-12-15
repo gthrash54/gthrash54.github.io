@@ -101,12 +101,60 @@ class PublicationPageTests(unittest.TestCase):
         self.assertIn('data-topic="all"', html)
         self.assertNotIn('data-topic="global-neurosurgery"', html)
         self.assertIn('hidden="hidden"', html.split("</nav>")[0])
-        self.assertNotIn('hidden', html.split("</nav>")[1])
+        self.assertNotRegex(html.split("</nav>")[1], r'<article[^>]*\shidden\b')
 
     def test_invalid_topics_and_keys_fail(self):
         for bad in [{"unknown": []}, {"health-policy": ["typo"]}, {"health-policy": "key"}, ["key"]]:
             with self.subTest(bad=bad), self.assertRaises(build.BuildError):
                 build.publication_list(self.pubs, bad)
+
+    def test_citation_uses_standard_names_and_only_bibliographic_fields(self):
+        entry = dict(self.article, file="unpublished.pdf", note="private note", abstract="draft text")
+        bib = build.bibtex(entry)
+        self.assertIn("do Campo, Rocio Vazquez", bib)
+        self.assertNotIn("family=", bib)
+        parsed, = build.parse_bib(bib)
+        for key in ("key", "title", "doi", "volume", "pages"):
+            self.assertEqual(parsed[key], entry[key])
+        self.assertEqual(parsed["journal"], entry["journaltitle"])
+        self.assertEqual(parsed["year"], "2026")
+        for value in ("unpublished.pdf", "private note", "draft text"):
+            self.assertNotIn(value, build.paper_item(entry, []))
+
+    def test_cards_and_detail_pages_share_a_citation_and_verified_links(self):
+        article = dict(self.article, thumbnail="outcomes", pmcid="PMC1234", study_code="https://example.org/code")
+        card = build.paper_item(article, ["neuromodulation"])
+        self.assertIn('class="mini-chart"', card)
+        for part in (card, build.paper_header(article)):
+            self.assertIn(build.citation(article), part)
+            self.assertIn("https://pmc.ncbi.nlm.nih.gov/articles/PMC1234/", part)
+            self.assertIn('href="https://example.org/code"', part)
+        self.assertNotIn(">Code</a>", build.paper_item(self.article, []))
+
+    def test_explorer_includes_controls_without_repeating_citations(self):
+        content = build.publication_list(self.pubs, {"health-policy": list(self.pubs)})
+        for control in ('type="search"', 'data-view="cards"', 'data-view="list"', 'class="copy-bib"'):
+            self.assertIn(control, content)
+        self.assertEqual(content.count("@article{"), 1)
+        self.assertIn("Health Policy", content)
+        self.assertIn("publications/filter.js", content)
+
+    def test_public_work_sorted_across_projects_essays_and_papers(self):
+        post = build.make_post(Path("recent.md"), {"title": "New essay", "summary": "Text", "date": "2026-05-01"})
+        project = build.PAGES / "projects" / "a-tool.md"
+        sources = {project: {"released": "2026-04-01", "title": "Tool release"},
+                   build.PAGES / "projects" / "undated.md": {"title": "Undated"}}
+        work = build.latest_work(self.pubs, [post], sources)
+        self.assertLess(work.index("New essay"), work.index("Tool release"))
+        self.assertLess(work.index("Tool release"), work.index("Therapeutic"))
+        self.assertNotIn("Undated", work)
+        self.assertIn('href="/projects/a-tool/"', work)
+        self.assertIn("Mar 2026", work)
+        sources[project] = {"listed": "2026-04-01", "title": "A tool"}
+        self.assertIn("Software", build.latest_work(self.pubs, [], sources))
+        sources[project]["listed"] = "approximately May"
+        with self.assertRaises(build.BuildError):
+            build.latest_work(self.pubs, [], sources)
 
     def test_source_links_and_pubmed_fallback(self):
         header = build.paper_header(self.article)
@@ -720,13 +768,31 @@ class SiteBuildTests(unittest.TestCase):
     def test_home_has_the_tokens(self):
         """The fixture Home stands in for the real one, so the real one must keep its tokens and class."""
         home = (ROOT / "pages" / "home.md").read_text(encoding="utf-8")
-        for token in ("\n<!-- pubs:compact ", "\n<!-- writing:recent -->\n",
+        for token in ("\n<!-- pubs:compact ", "\n<!-- latest:work -->\n", "<!-- areas:featured -->",
                       "\nclass: home\n", "\nheading: false\n", "\njsonld: true\n"):
             self.assertIn(token, home)
         self.assertLess(home.index("pubs:compact"), home.index("/teaching/"))
-        self.assertLess(home.index("/teaching/"), home.index("writing:recent"))
+        self.assertLess(home.index("latest:work"), home.index("pubs:compact"))
         self.assertIn('href="/cv.pdf"', home)
         self.assertNotIn("commonplace:recent", home)
+
+    def test_companion_links_only_published_posts_in_the_public_build(self):
+        page = "---\ntitle: Topic\ndescription: Summary\n---\n\n<!-- writing:post op-ed -->"
+        with mock.patch.dict(FIXTURE_PAGES, {"topic.md": page}):
+            outputs, _ = self.build_site({}, posts=POSTS)
+            self.assertIn('href="https://example.org/op-ed"', outputs["topic/index.html"])
+            self.assertNotIn("Unfinished", outputs["topic/index.html"])
+            FIXTURE_PAGES["topic.md"] = page.replace("op-ed", "unfinished")
+            with self.assertRaises(build.BuildError):
+                self.build_site({}, posts=POSTS)
+
+    def test_research_links_keep_their_original_fragments(self):
+        html = build.research_fragments("<!-- areas:featured -->")
+        for name in ("adaptive-dbs", "neuromodulation", "equity", "neurosurgery", "health-policy"):
+            self.assertIn(f'id="{name}"', html)
+        self.assertIn('class="loopline"', html)
+        self.assertIn('class="mini-chart"', html)
+        self.assertNotIn("<!-- figure:", html)
 
     def test_empty_preview_keeps_writing_out_of_home_and_builds_the_notebook(self):
         outputs, _ = self.build_site({}, preview=True)

@@ -2,6 +2,9 @@
 title: Publications
 description: Peer-reviewed publications, manuscripts in press and under review, and posters by Garrett W. Thrash.
 nav: publications
+class: publications
+pmids:
+  toussaint2026scorev: "43079025"
 topics:
   neuromodulation: [Thrash.etal2026TherapeuticDeep, wang2026spicor, thrash2026neures, holland2025adaspi, thrash2024clitri]
   neurosurgical-outcomes: [Thrash.etal2026MultipedicleSinglepedicle, Sun.etal2026NeighborhoodSocioeconomic, kamath2025psyfun, thrash2025sterad, sun2025assare, thrash2024pednon]

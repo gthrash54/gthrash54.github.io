@@ -1,5 +1,7 @@
 ---
 title: NeuroEval
+listed: 2026-11-25
+listing: NeuroEval, a benchmark for electrophysiology analysis
 description: Garrett W. Thrash's benchmark for testing whether AI coding agents can repair a flawed electrophysiology pipeline and recover a known signal.
 nav: research
 ---

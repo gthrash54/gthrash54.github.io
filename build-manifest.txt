@@ -12,7 +12,12 @@ publications/index.html
 publications/mma-embolization/index.html
 publications/spinal-stimulation/index.html
 research.html
+research/adaptive-dbs/index.html
+research/global-neurosurgery/index.html
+research/health-policy/index.html
 research/index.html
+research/neuromodulation/index.html
+research/neurosurgical-outcomes/index.html
 sitemap.xml
 talks.html
 teaching/index.html

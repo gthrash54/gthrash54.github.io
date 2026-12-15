@@ -6,6 +6,7 @@ Sources and what they become:
     pages/404.md                -> 404.html
     pages/<name>.md             -> <name>/index.html
     pages/projects/<slug>.md    -> projects/<slug>/index.html
+    pages/research/<slug>.md    -> research/<slug>/index.html
     pages/publications/<slug>.md -> publications/<slug>/index.html, citation from the bibliography
     writing/posts/<slug>.md     -> writing/index.html with nonempty sections, plus
                                    writing/<slug>/index.html for each post hosted here and
@@ -29,6 +30,10 @@ Tokens a page body can use; they are replaced after pandoc renders the page:
     <!-- pubs:compact k1 k2 ... --> the listed bib keys as short stacked items: journal and year,
                                     the title linked to its site page, DOI or PubMed, the first author
     <!-- figure:dbs -->             the shared outcomes chart from the DBS review
+    <!-- figure:loop -->            the closed-loop DBS illustration
+    <!-- areas:featured -->         research topic links and diagrams
+    <!-- latest:work -->            papers, software and writing in date order
+    <!-- writing:post slug -->      a specific published companion piece
     {{pub_count}}                   number of peer-reviewed publications
     {{now}}                         the `now:` month spelled out, e.g. "October 2026"
     <!-- writing:recent -->         Recent Writing and the newest posts, omitted when empty
@@ -393,6 +398,91 @@ def fmt_pub(entry: dict[str, str]) -> str:
             f'{fmt_source(entry)}.{fmt_ids(entry)}</p></div>')
 
 
+def study_links(entry: dict[str, str]) -> list[str]:
+    """Add the open full text and study-specific code only when there is a verified link."""
+    links = []
+    pmc = entry.get("pmcid", "")
+    if re.fullmatch(r"PMC\d+", pmc):
+        links.append(f'<a href="https://pmc.ncbi.nlm.nih.gov/articles/{pmc}/">Full text</a>')
+    if code := entry.get("study_code"):
+        links.append(f'<a href="{html.escape(code)}">Code</a>')
+    return links
+
+
+def pubmed_search(entry: dict[str, str]) -> str:
+    query = quote(plain(entry["doi"]) + "[doi]", safe="")
+    return f'<a href="https://pubmed.ncbi.nlm.nih.gov/?term={query}">Search PubMed</a>'
+
+
+def bibtex(entry: dict[str, str]) -> str:
+    """Export standard BibTeX fields only. Never include Zotero file paths, notes, or annotations."""
+    def author(name: str) -> str:
+        if not re.search(r"\b(family|given)=", name):
+            return name
+        family, given, particle, suffix = parse_name(name)
+        return ", ".join(filter(None, [f"{particle} {family}".strip(), suffix, given]))
+
+    fields = {
+        "author": " and ".join(author(a) for a in split_authors(entry["author"])),
+        "title": entry["title"],
+        "journal": entry.get("journaltitle") or entry.get("journal"),
+        "year": pub_date(entry)[0],
+        **{k: entry.get(k) for k in ("volume", "number", "pages", "doi")},
+    }
+    lines = [f"  {k} = {{{v}}}" for k, v in fields.items() if v]
+    return "@article{" + entry["key"] + ",\n" + ",\n".join(lines) + "\n}"
+
+
+def citation(entry: dict[str, str]) -> str:
+    return ('<details class="cite"><summary>BibTeX</summary><div>'
+            '<button type="button" class="copy-bib">Copy BibTeX</button>'
+            '<span role="status"></span>'
+            f'<pre tabindex="0">{html.escape(bibtex(entry))}</pre></div></details>')
+
+
+def fragment(name: str) -> str:
+    return (TEMPLATES / f"{name}.html").read_text(encoding="utf-8").strip()
+
+
+def asset_version(path: str) -> str:
+    """Keep returning readers' cached scripts and styles in sync with the generated pages."""
+    return hashlib.sha1((ROOT / path).read_bytes()).hexdigest()[:8]
+
+
+def paper_item(entry: dict[str, str], tags: list[str]) -> str:
+    """A single citation with a card and a compact bibliography presentation."""
+    url = entry.get("site_url") or doi_url(entry) or pubmed_url(entry)
+    title = html.escape(plain(entry["title"]))
+    if url:
+        title = f'<a href="{html.escape(url)}">{title}</a>'
+    year = pub_date(entry)[0]
+    journal = plain(entry.get("shortjournal") or entry.get("journaltitle") or entry.get("journal", ""))
+    subject = tags[0] if tags else "research"
+    if thumb := entry.get("thumbnail"):
+        art = fragment(thumb)
+    else:
+        art = (f'<span>{TOPICS.get(subject, "Research")}</span>'
+               f'<svg aria-hidden="true" viewBox="0 0 160 110"><use href="/img/subjects.svg#{subject}"/></svg>')
+    keywords = " ".join([entry.get("search_terms", ""),
+                         " ".join(TOPICS[tag] for tag in tags)])
+    links = []
+    if entry.get("site_url"):
+        links.append(f'<a href="{html.escape(url)}">Paper details</a>')
+    if doi := doi_url(entry):
+        links.append(f'<a href="{html.escape(doi)}">DOI</a>')
+    if pm := pubmed_url(entry):
+        links.append(f'<a href="{html.escape(pm)}">PubMed</a>')
+    elif doi:
+        links.append(pubmed_search(entry))
+    links.extend(study_links(entry))
+    return (f'<article class="study" data-topics="{" ".join(tags)}" data-search="{html.escape(keywords)}">'
+            f'<div class="grid-paper art {subject}">{art}</div>'
+            f'<div class="entry ref"><p>{year}<span> · {html.escape(journal)}</span></p>'
+            f'<div class="reference"><span class="authors">{fmt_authors(entry["author"])}</span> '
+            f'<span class="t">{title}</span><span class="source">. {fmt_source(entry)}.</span></div></div>'
+            f'<div class="study-links">{" ".join(links)}{citation(entry)}</div></article>')
+
+
 def publication_list(pubs: Bib, topics: dict) -> str:
     """Keep the full bibliography visible without JavaScript, including newly imported papers."""
     if not isinstance(topics, dict):
@@ -412,12 +502,17 @@ def publication_list(pubs: Bib, topics: dict) -> str:
         if topics.get(topic):
             links.append(f'<a href="/publications/?topic={topic}#peer-reviewed-publications" '
                          f'data-topic="{topic}">{label}</a>')
-    entries = [f'<div data-topics="{" ".join(tags[key])}">{fmt_pub(entry)}</div>'
-               for key, entry in pubs.items()]
-    return ('<nav class="paper-filters" aria-label="Filter peer-reviewed publications" hidden="hidden">\n'
-            + "\n".join(links) + '\n<span role="status" aria-atomic="true"></span></nav>\n'
+    entries = [paper_item(entry, [t for t in TOPICS if t in tags[key]]) for key, entry in pubs.items()]
+    return ('<div class="paper-filters" hidden="hidden">'
+            '<div class="search-row"><input type="search" placeholder="Search papers, authors, topics…" '
+            'aria-label="Search papers, authors, topics" autocomplete="off">'
+            '<div role="group" aria-label="Publication view">'
+            '<button data-view="cards" type="button">Cards</button><button data-view="list" type="button">List</button>'
+            '</div></div><nav aria-label="Filter peer-reviewed publications">\n'
+            + "\n".join(links) + '\n<span role="status" aria-atomic="true"></span></nav>'
+            '<div class="no-results">No papers match. <button type="button">Clear filters</button></div></div>\n'
             + '<div class="paper-list">\n' + "\n".join(entries) + '\n</div>\n'
-            + '<script src="/publications/filter.js" defer></script>')
+            + f'<script src="/publications/filter.js?v={asset_version("publications/filter.js")}" defer></script>')
 
 
 def paper_header(entry: dict[str, str]) -> str:
@@ -433,17 +528,15 @@ def paper_header(entry: dict[str, str]) -> str:
     links = []
     if pm:
         links.append(f'<a href="{html.escape(pm)}#abstract">PubMed abstract</a>')
-    if entry.get("pmcid") and re.fullmatch(r"PMC\d+", entry["pmcid"]):
-        links.append(f'<a href="https://pmc.ncbi.nlm.nih.gov/articles/{entry["pmcid"]}/">Full text</a>')
+    links.extend(study_links(entry))
     if doi:
         label = "" if pm else "Abstract · "
         links.append(f'<a href="{html.escape(doi)}">{label}doi.org/{html.escape(plain(entry["doi"]))}</a>')
         if not pm:
-            query = quote(plain(entry["doi"]) + "[doi]", safe="")
-            links.append(f'<a href="https://pubmed.ncbi.nlm.nih.gov/?term={query}">Search PubMed</a>')
+            links.append(pubmed_search(entry))
     return (f'<p class="crumb"><a href="/publications/">Publications</a> · {pub_date(entry)[0]}</p>\n'
             f'<h1 class="page-title">{title}</h1>\n<p class="journal">{fmt_source(entry)}</p>\n'
-            f'{authors}\n<p class="paper-links">{" ".join(links)}</p>\n')
+            f'{authors}\n<div class="paper-links">{" ".join(links)}{citation(entry)}</div>\n')
 
 
 def short_authors(field: str) -> str:
@@ -551,6 +644,8 @@ def expand_tokens(body: str, pubs: Bib, ctx: dict[str, str], where: str,
 
     def section(m: re.Match) -> str:
         if m.group(1) not in sections:
+            if m.group(1).startswith("writing:post "):
+                raise BuildError(f"{where}: no published companion post for {m.group(1)}")
             raise BuildError(f"{where}: {m.group(0).strip()} only works on pages under pages/")
         return "\n" + sections[m.group(1)]
 
@@ -560,7 +655,8 @@ def expand_tokens(body: str, pubs: Bib, ctx: dict[str, str], where: str,
                   body)
     body = re.sub(r"<!--\s*pubs:all\s*-->", lambda _: sections.get("publications") or publication_list(pubs, {}), body)
     body = re.sub(r"\n?<!--\s*(writing|commonplace):recent\s*-->", section, body)
-    if (left := re.search(r"<!--\s*(pubs|writing|commonplace):", body)):
+    body = re.sub(r"<!--\s*(writing:post [a-z0-9-]+)\s*-->", section, body)
+    if (left := re.search(r"<!--\s*(pubs|writing|commonplace|figure|areas|latest|preview):", body)):
         raise BuildError(f"{where}: malformed token {left.group(0)}")
     return body
 
@@ -633,6 +729,7 @@ def page_fields(*, url: str, meta: dict, body: str, nav: str, css_version: str, 
         "robots": '<meta name="robots" content="noindex">\n' if meta.get("noindex") else "",
         "feed_link": feed_link,
         "css_version": css_version,
+        "site_version": asset_version("site.js"),
         "jsonld": ('<script type="application/ld+json">\n' + json.dumps(JSONLD, indent=2) + "\n</script>\n"
                    if meta.get("jsonld") is True else ""),
         "nav": nav,
@@ -732,6 +829,8 @@ def writing_index(posts: list[Post]) -> str:
         sections.extend(['<h2 id="essays">Essays</h2>', card_list(here)])
     if elsewhere:
         sections.extend(['<h2 id="published-elsewhere">Published Elsewhere</h2>', card_list(elsewhere)])
+    if posts:
+        sections.append('<p><a href="/feed.xml" type="application/rss+xml">Writing RSS feed</a></p>')
     return "\n".join(sections)
 
 
@@ -1072,8 +1171,45 @@ def prune_stale(outputs: dict[str, str], manifest: Path = MANIFEST, root: Path =
 
 # ---------- build steps ------------------------------------------------------------------------
 
+def latest_work(pubs: Bib, posts: list[Post], sources: dict[Path, dict]) -> str:
+    """Combine dated public work. Preserve month-only and year-only publication dates."""
+    items = []
+    for entry in pubs.values():
+        href = entry.get("site_url") or doi_url(entry) or pubmed_url(entry)
+        items.append((pub_date(entry), "Paper", plain(entry["title"]), href))
+    for p in posts:
+        items.append(((p.date.year, p.date.month, p.date.day), "Writing", p.title, p.url))
+    for path, meta in sources.items():
+        if path.parent != PAGES / "projects" or not (meta.get("released") or meta.get("listed")):
+            continue
+        stamp = cp.to_date(meta.get("released") or meta["listed"])
+        if not stamp:
+            raise BuildError(f"{rel(path)}: expected a software date in YYYY-MM-DD format")
+        kind = "Release" if meta.get("released") else "Software"
+        items.append(((stamp.year, stamp.month, stamp.day), kind,
+                      meta.get("listing") or meta["title"], f"/projects/{path.stem}/"))
+
+    cards = []
+    for (year, month, day), kind, title, url in sorted(items, key=lambda i: i[0], reverse=True)[:HOME_RECENT]:
+        date = str(year)
+        if month:
+            date = dt.date(year, month, day or 1).strftime("%b %Y")
+        cards.append(card(f"{date} · {kind}", title, url))
+    return card_list(cards)
+
+
+def research_fragments(body: str) -> str:
+    """Share the same figures across the overview, research topics and paper pages."""
+    for token, name in (("areas:featured", "areas"), ("figure:loop", "dbs-loop"),
+                        ("preview:outcomes", "outcomes"), ("figure:dbs", "dbs-figure")):
+        marker = f"<!-- {token} -->"
+        if marker in body:
+            body = body.replace(marker, fragment(name))
+    return body
+
+
 def build_pages(base: str, pubs: Bib, sections: dict[str, str],
-                common: dict[str, str]) -> tuple[dict[str, str], list[str]]:
+                common: dict[str, str], posts: list[Post] | None = None) -> tuple[dict[str, str], list[str]]:
     """Render every page under pages/; return (outputs, sitemap URLs).
 
     `sections` fills the <!-- writing:recent --> and <!-- commonplace:recent --> tokens.
@@ -1088,11 +1224,24 @@ def build_pages(base: str, pubs: Bib, sections: dict[str, str],
         key = meta.get("paper")
         if not isinstance(key, str) or key not in pubs or pubs[key].get("site_url"):
             raise BuildError(f"{rel(src)}: missing, unknown or duplicate paper key {key!r}")
-        pubs[key] = dict(pubs[key], site_url=f"/publications/{src.stem}/")
+        thumb = meta.get("thumbnail", "")
+        if thumb and thumb not in ("outcomes", "thickness", "screening", "timeline"):
+            raise BuildError(f"{rel(src)}: unknown figure thumbnail")
+        code = meta.get("code", "")
+        if code and not re.fullmatch(r"https://[^\s]+", code):
+            raise BuildError(f"{rel(src)}: expected a public HTTPS link for code")
+        pubs[key] = dict(pubs[key], site_url=f"/publications/{src.stem}/", thumbnail=thumb,
+                         study_code=code, search_terms=meta.get("search_terms", ""))
         meta.update(title=plain(pubs[key]["title"]), nav="publications", heading=False)
         meta["class"] = "paper"
-    topics = sources.get(PAGES / "publications.md", {}).get("topics", {})
-    sections = dict(sections, publications=publication_list(pubs, topics))
+    index = sources.get(PAGES / "publications.md", {})
+    for key, pmid in index.get("pmids", {}).items():
+        if key not in pubs or not re.fullmatch(r"\d+", pmid):
+            raise BuildError(f"Invalid PubMed entry for {key}")
+        if not pubmed_url(pubs[key]):
+            pubs[key] = dict(pubs[key], pmid=pmid)
+    sections = dict(sections, publications=publication_list(pubs, index.get("topics", {})))
+    sections.update({f"writing:post {p.slug}": card_list([post_card(p)]) for p in posts or []})
     for src, meta in sources.items():
         where = rel(src)
         out_file, url = out_path(src.relative_to(PAGES).with_suffix("").as_posix())
@@ -1107,10 +1256,9 @@ def build_pages(base: str, pubs: Bib, sections: dict[str, str],
             meta["noindex"] = True
         else:
             urls.append(url)
-        body = pandoc(src)
-        if "<!-- figure:dbs -->" in body:
-            chart = (TEMPLATES / "dbs-figure.html").read_text(encoding="utf-8").strip()
-            body = body.replace("<!-- figure:dbs -->", chart)
+        body = research_fragments(pandoc(src))
+        if "<!-- latest:work -->" in body:
+            body = body.replace("<!-- latest:work -->", latest_work(pubs, posts or [], sources))
         body = expand_tokens(body, pubs, ctx, where, sections)
         if src.parent == PAGES / "publications":
             body = paper_header(pubs[meta["paper"]]) + body
@@ -1233,13 +1381,13 @@ def build(preview: bool = False) -> tuple[dict[str, str], Bib, list[Post], cp.Bo
     book = read_book(True, BOOK, ENTRIES, DRAFT_ENTRIES) if preview and (BOOK / "index.md").is_file() else None
     base = (TEMPLATES / "base.html").read_text(encoding="utf-8")
     common = {
-        "css_version": hashlib.sha1((ROOT / "style.css").read_bytes()).hexdigest()[:8],
+        "css_version": asset_version("style.css"),
         "feed_link": feed_links(bool(posts), bool(book and book.entries)),
     }
     sections = {"writing": writing_recent(posts)}
     if book:
         sections["commonplace"] = commonplace_recent(book.entries)
-    outputs, urls = build_pages(base, pubs, sections, common)
+    outputs, urls = build_pages(base, pubs, sections, common, posts)
     writing, writing_urls = build_writing(base, pubs, posts, common)
     merge(outputs, writing)
     if book:

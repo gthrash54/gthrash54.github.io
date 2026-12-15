@@ -15,8 +15,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Garrett W. Thrash, MD Candidate and incoming PhD Student in Neuroengineering, University of Alabama at Birmingham">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f7f5ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181e1b" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -24,7 +24,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=a36ddc65">
+<link rel="stylesheet" href="/style.css?v=b1a61ba5">
+<script src="/site.js?v=60170fbf" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -53,34 +54,45 @@
 </script>
 </head>
 <body class="home">
-<div class="margin-neurons" aria-hidden="true"><svg viewBox="0 0 160 777" preserveAspectRatio="xMidYMin meet"><use href="/img/cajal-cortex.svg#cortex" width="160" height="777"/></svg></div>
+<a href="#main" class="skip">Skip to content</a>
 <header class="letterhead">
-  <div class="wrap bar">
+  <div class="bar">
     <a class="brand" href="/"><svg class="lead" viewBox="0 0 10 30" aria-hidden="true"><path d="M3 0V25.5a2 2 0 0 0 4 0V0" fill="none" stroke="currentColor" stroke-width="1"/><rect x="3" y="9" width="4" height="2.6" fill="currentColor"/><rect x="3" y="13.4" width="4" height="2.6" fill="currentColor"/><rect class="on" x="3" y="17.8" width="4" height="2.6"/><rect x="3" y="22.2" width="4" height="2.6" fill="currentColor"/></svg>Garrett W. Thrash</a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="navigation" hidden="hidden">Menu</button>
+    <div id="navigation">
     <nav class="site-nav" aria-label="Site">
+      <a class="home-link" href="/">Home</a>
       <a href="/research/">Research</a>
       <a href="/publications/">Publications</a>
       <a href="/teaching/">Teaching</a>
       <a href="/writing/">Writing</a>
       <a href="/about/">About &amp; CV</a>
     </nav>
+    <div class="directory">
+      <a href="/cv.pdf">Curriculum vitae <span>PDF</span></a>
+      <a href="https://scholar.google.com/citations?user=FJ4ulF4AAAAJ">Google Scholar <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/gthrash54">GitHub <span aria-hidden="true">↗</span></a>
+      <a href="mailto:gthrash@uab.edu">gthrash@uab.edu</a>
+    </div>
+    </div>
   </div>
+  <div class="margin-neurons" aria-hidden="true"><svg viewBox="0 0 160 777"><use href="/img/cajal-cortex.svg#cortex" width="160" height="777"/></svg></div>
 </header>
-<main class="wrap">
-<!-- The hero and the closed-loop strip are raw HTML, styled under .home in style.css. The strip:
-     a DBS lead senses y(t), the decoder κ turns it into burst-gated pulses u(t), which return to
-     the green contact. -->
+<main class="wrap" id="main">
 <header class="hero">
-<div>
-<h1>Garrett W. Thrash</h1>
-<p class="status">MD Candidate (Class of 2027) <span aria-hidden="true">•</span> <span>Incoming PhD Student, Neuroengineering (2027)</span></p>
-<p class="affiliation">University of Alabama at Birmingham</p>
-<p class="lede">I study adaptive deep brain stimulation in Dr. Harrison Walker’s lab at UAB. I use signal processing and machine learning to analyze brain activity recorded during surgery.</p>
-<p class="links"><a href="mailto:gthrash@uab.edu">Email</a> <a href="/cv.pdf">CV (PDF)</a> <a href="https://scholar.google.com/citations?user=FJ4ulF4AAAAJ" rel="me">Scholar</a> <a href="https://orcid.org/0009-0008-1061-8679" rel="me">ORCID</a> <a href="https://github.com/gthrash54" rel="me">GitHub</a></p>
-</div>
-<div class="cells" aria-hidden="true"><svg viewBox="0 0 560 480"><use href="/img/cajal-purkinje.svg#purkinje" width="560" height="480"/></svg></div>
+  <div>
+    <p class="affiliation">University of Alabama at Birmingham</p>
+    <h1>Garrett W. Thrash</h1>
+    <p class="status">MD Candidate (Class of 2027)<br>Incoming PhD Student, Neuroengineering (2027)</p>
+    <p class="lede">I study adaptive deep brain stimulation in Dr. Harrison Walker’s lab at UAB. I use signal processing and machine learning to analyze brain activity recorded during surgery.</p>
+    <p class="links"><a href="/cv.pdf">CV (PDF)</a> <a href="mailto:gthrash@uab.edu">Email</a> <a href="https://scholar.google.com/citations?user=FJ4ulF4AAAAJ">Google Scholar</a> <a href="https://orcid.org/0009-0008-1061-8679">ORCID</a></p>
+  </div>
+  <div class="cells" aria-hidden="true"><svg viewBox="0 0 560 480"><use href="/img/cajal-purkinje.svg#purkinje" width="560" height="480"/></svg></div>
 </header>
-<figure class="loopline" aria-hidden="true">
+<h2 id="research">Research</h2>
+<div class="areas">
+  <a href="/research/adaptive-dbs/" class="area" id="adaptive-dbs">
+    <div class="area-art grid-paper"><figure class="loopline" aria-hidden="true">
 <svg viewBox="0 0 736 80" role="presentation">
   <g class="lead-ink"><path d="M20,4 V72 a4,4 0 0 0 8,0 V4" class="trace"/>
   <rect x="20" y="30" width="8" height="5"/><rect x="20" y="40" width="8" height="5"/>
@@ -97,23 +109,43 @@
   <text x="70" y="15" class="sym lbl">y(t)</text>
   <text x="70" y="72.5" class="sym lbl">u(t)</text>
 </svg>
-</figure>
-<h2 id="research">Current Research</h2>
-<dl>
-<dt><a href="/research/#adaptive-dbs">Intracranial recordings and adaptive deep brain stimulation</a></dt>
-<dd>
-Walker Lab, UAB Neurology
-</dd>
-<dt><a href="/research/#neuromodulation">Neuromodulation for restless legs syndrome and hypertension</a></dt>
-<dd>
-Holland Clinical Research Lab, UAB Neurosurgery
-</dd>
-<dt><a href="/research/#equity">Global neurosurgery and access to care</a></dt>
-<dd>
-Lead Advisor, Global Neurosurgery Research Group, Mission:Brain Foundation
-</dd>
-</dl>
-<p><a href="/research/">All research</a> · <a href="/research/#research-software">Research software</a></p>
+</figure></div>
+    <div class="area-detail">
+      <span class="eyebrow">Walker Lab · UAB Neurology</span>
+      <strong>Adaptive deep brain stimulation</strong>
+      <span>Intracranial recordings, evoked responses, and signal processing</span>
+    </div>
+  </a>
+  <a href="/research/neuromodulation/" class="area" id="neuromodulation">
+    <div class="area-art grid-paper"><div class="mini-chart">
+  <span>DBS review · Patients by outcome</span>
+  <div><span>Medication dose</span><meter min="0" max="875" value="745" aria-hidden="true"></meter>745</div>
+  <div><span>Symptom severity</span><meter min="0" max="875" value="479" aria-hidden="true"></meter>479</div>
+  <div><span>New onset of RLS</span><meter min="0" max="875" value="227" aria-hidden="true"></meter>227</div>
+</div></div>
+    <div class="area-detail">
+      <span class="eyebrow">Holland Lab · UAB Neurosurgery</span>
+      <strong>Clinical neuromodulation</strong>
+      <span>Brain and spinal cord stimulation for restless legs syndrome</span>
+    </div>
+  </a>
+</div>
+<div class="more-areas">
+  <a id="equity" href="/research/global-neurosurgery/">Global neurosurgery</a>
+  <a id="neurosurgery" href="/research/neurosurgical-outcomes/">Neurosurgical outcomes</a>
+  <a id="health-policy" href="/research/health-policy/">Health policy</a>
+</div>
+<div class="home-columns">
+<div class="column">
+<h2 id="latest">Latest Work</h2>
+<div class="cards">
+<div class="card"><p>Dec 2026 · Writing</p><p><a href="https://opmed.doximity.com/articles/the-tortilla-gap-why-folic-acid-fortification-still-skips-the-grain-many-latina-mothers-eat">The Tortilla Gap: Why Folic Acid Fortification Still Skips the Grain Many Latina Mothers Eat</a></p></div>
+<div class="card"><p>Nov 2026 · Software</p><p><a href="/projects/neuroeval/">NeuroEval, a benchmark for electrophysiology analysis</a></p></div>
+<div class="card"><p>Oct 2026 · Paper</p><p><a href="https://doi.org/10.1007/s00701-026-07037-5">Neighborhood Socioeconomic Status, Insurance, and Race Affect Presentation and Outcomes Following Endoscopic Pituitary Adenoma Resection</a></p></div>
+</div>
+<p><a href="/writing/" id="writing">All writing</a> · <a href="/research/#research-software">Research software</a></p>
+</div>
+<div class="column">
 <h2 id="selected-publications">Selected Publications</h2>
 <div class="cards">
 <div class="card"><p>Neuroradiology • 2026</p><p><a href="/publications/mma-embolization/">Multi-Pedicle versus Single-Pedicle Middle Meningeal Artery Embolization for Nonacute Subdural Hematoma</a></p><p><strong>Thrash GW</strong>, et al.</p></div>
@@ -121,23 +153,10 @@ Lead Advisor, Global Neurosurgery Research Group, Mission:Brain Foundation
 <div class="card"><p>Sleep and Breathing • 2026</p><p><a href="/publications/spinal-stimulation/">Neuromodulation for Restless Legs Syndrome: A Systematic Review and Mechanistic Considerations for Spinal Cord Stimulation</a></p><p><strong>Thrash GW</strong>, et al.</p></div>
 </div>
 <p><a href="/publications/">All publications</a></p>
-<h2 id="teaching">Teaching &amp; Mentorship</h2>
-<dl>
-<dt><a href="/teaching/#medical-education">Medical student tutoring</a></dt>
-<dd>
-Program Coordinator II, UAB Heersink School of Medicine
-</dd>
-<dt><a href="/teaching/#mentorship">Research mentorship</a></dt>
-<dd>
-Study design, systematic reviews, meta-analysis, and scientific writing
-</dd>
-</dl>
-<p><a href="/teaching/">Teaching and lectures</a></p>
-<h2 id="writing">Recent Writing</h2>
-<div class="cards">
-<div class="card" id="the-tortilla-gap"><p>December 1, 2026</p><p><a href="https://opmed.doximity.com/articles/the-tortilla-gap-why-folic-acid-fortification-still-skips-the-grain-many-latina-mothers-eat">The Tortilla Gap: Why Folic Acid Fortification Still Skips the Grain Many Latina Mothers Eat</a></p><p><em>Op-Med (Doximity)</em> • Folic acid fortification cut neural tube defects by about a quarter to a third, but it left out corn masa, a staple for many Hispanic families. Alabama and California now require it. The FDA should extend it to masa made by the wet process and make it mandatory.</p><p class="related-links"><a href="/about/#fortification">Alabama HB 384</a> · <a href="/publications/fortify-alabama/">Pediatrics paper</a></p></div>
 </div>
-<p><a href="/writing/">All writing</a></p>
+</div>
+<h2 id="teaching">Teaching &amp; Mentorship</h2>
+<p><a href="/teaching/#medical-education">Medical student tutoring</a> · <a href="/teaching/#mentorship">Research mentorship</a> · <a href="/teaching/#selected-lectures">Lectures</a></p>
 
 </main>
 <footer class="colophon">

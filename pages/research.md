@@ -2,68 +2,14 @@
 title: Research
 description: Garrett W. Thrash studies evoked resonant neural activity (ERNA) and adaptive deep brain stimulation at UAB. His published work covers neuromodulation, neurosurgical outcomes, and access to care.
 nav: research
+class: research-index
 ---
 
-## Adaptive Deep Brain Stimulation {#adaptive-dbs}
+## Research Areas
 
-::: entry
-2026 – present
+<!-- areas:featured -->
 
-**Walker Lab, UAB Neurology**\
-Dr. Harrison Walker · Planned dissertation laboratory
-
-- Analysis of subthalamic nucleus recordings made during deep brain stimulation (DBS) surgery
-- Signal processing and machine learning to characterize evoked resonant neural activity (ERNA)
-- Neural signals for adaptive DBS and brain–computer interfaces
-:::
-
-[Software for DBS recordings](#tools)
-
-## Clinical Neuromodulation {#neuromodulation}
-
-::: entry
-2023 – present
-
-**Holland Clinical Research Lab, UAB Neurosurgery**\
-Dr. Marshall Holland
-
-- Systematic reviews of deep brain and spinal cord stimulation for restless legs syndrome
-- Retrospective study of restless legs symptoms and sleep after spinal cord stimulation for chronic pain
-- Review of clinical trials of neuromodulation for drug-resistant hypertension
-:::
-
-<!-- figure:dbs -->
-
-<!-- pubs:compact Thrash.etal2026TherapeuticDeep wang2026spicor thrash2026neures -->
-
-## Global Neurosurgery and Access to Care {#equity}
-
-::: entry
-2024 – present
-
-**Global Neurosurgery Research Group, Mission:Brain Foundation**\
-Lead Advisor since July 2026 · Director, 2024 to July 2026
-
-- Scoping reviews of national policy and the role of nongovernmental organizations in global neurosurgery
-- Research mentorship and manuscript review for the international team
-:::
-
-<!-- pubs:compact toussaint2026scorev -->
-
-## Neurosurgical Outcomes {#neurosurgery}
-
-- Multicenter registry study of single- versus multi-pedicle embolization for nonacute subdural hematoma
-- Systematic reviews of treatment outcomes in children with cerebral vascular malformations
-
-<!-- pubs:compact Thrash.etal2026MultipedicleSinglepedicle -->
-
-## Health Policy {#health-policy}
-
-<!-- pubs:compact feldman2026foralab -->
-
-[Alabama House Bill 384](/about/#fortification) · [The Tortilla Gap](/writing/#the-tortilla-gap)
-
-[All publications](/publications/)
+[Browse publications](/publications/)
 
 ## Research Software {#research-software}
 

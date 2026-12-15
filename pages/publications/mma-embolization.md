@@ -1,5 +1,7 @@
 ---
 paper: Thrash.etal2026MultipedicleSinglepedicle
+thumbnail: thickness
+search_terms: MMAE MESH SDH
 description: Multicenter registry study of 679 patients who underwent middle meningeal artery embolization for nonacute subdural hematoma.
 ---
 
@@ -50,4 +52,4 @@ description: Multicenter registry study of 679 patients who underwent middle men
 
 <!-- pubs:compact thrash2025sterad thrash2024pednon -->
 
-[Neurosurgical outcomes](/research/#neurosurgery) · [All papers in this area](/publications/?topic=neurosurgical-outcomes#peer-reviewed-publications)
+[Neurosurgical outcomes](/research/neurosurgical-outcomes/) · [All papers in this area](/publications/?topic=neurosurgical-outcomes#peer-reviewed-publications)

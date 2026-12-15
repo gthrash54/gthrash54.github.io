@@ -1,5 +1,7 @@
 ---
 paper: Thrash.etal2026TherapeuticDeep
+thumbnail: outcomes
+search_terms: DBS RLS IRLS
 description: Systematic review and meta-analysis of restless legs syndrome severity and changes in medication after deep brain stimulation.
 ---
 
@@ -24,4 +26,4 @@ description: Systematic review and meta-analysis of restless legs syndrome sever
 
 <!-- pubs:compact thrash2026neures wang2026spicor -->
 
-[Clinical neuromodulation](/research/#neuromodulation) · [All papers in this area](/publications/?topic=neuromodulation#peer-reviewed-publications)
+[Clinical neuromodulation](/research/neuromodulation/) · [All papers in this area](/publications/?topic=neuromodulation#peer-reviewed-publications)

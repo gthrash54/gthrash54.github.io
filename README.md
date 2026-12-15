@@ -1,6 +1,6 @@
 # garrettthrash.com
 
-Garrett Thrash's site. Markdown sources rendered by pandoc and one Python script into plain HTML, hosted on GitHub Pages. The design follows the CV: EB Garamond, small-caps headings, a date column, black on white with a deep green accent, dark mode from the system setting. Home has its own layout (the name beside Cajal's Purkinje cells, a closed-loop DBS strip, then stacked lists), and on wide screens every page carries Cajal's cortical column in the right margin.
+Garrett Thrash's personal academic site runs on GitHub Pages. Pandoc and Python render Markdown to static HTML. The ivory and forest green layout pairs EB Garamond with sans-serif controls and monospaced labels. Desktop pages share a fixed sidebar with Cajal's cortical drawing. Phones use a compact menu. Dark mode follows the system setting.
 
 ## Working on the site
 
@@ -23,9 +23,11 @@ GitHub Pages publishes `main` about a minute after a push.
 | Path | What it is |
 | --- | --- |
 | `pages/*.md` | Page sources. `home.md` becomes `index.html`; `research.md` becomes `research/index.html`, and so on |
+| `pages/research/*.md` | Five individual research topics, linked through `templates/areas.html` on Home and Research |
+| `site.js` | Mobile menu and citation copying with manual selection fallback |
 | `pages/projects/*.md` | One page per project, at `/projects/<name>/` |
 | `pages/publications/*.md` | One page per featured paper, at `/publications/<name>/` |
-| `publications/filter.js` | Optional topic filters for the peer-reviewed list |
+| `publications/filter.js` | Search, topic filters, and card/list views for the peer-reviewed bibliography |
 | `writing/posts/*.md` | Published essays and pieces published elsewhere. See Writing below |
 | `img/` | Santiago Ramón y Cajal's drawings (public domain), traced to SVG: the Purkinje cells on Home and the cortical column in the margin |
 | `drafts/` | Unpublished essays in `drafts/writing/` and preview output in `drafts/_site/`. Git ignores this folder. |
@@ -60,17 +62,19 @@ The public build excludes Commonplace, and Git ignores its former source folder.
 
 **Topics.** Add the citation key to the relevant lists under `topics` in `pages/publications.md`. A paper can appear in several topics. New imports always appear under All. The full bibliography is available in print and without JavaScript. Topic selections use shareable URLs such as `/publications/?topic=neuromodulation`.
 
-**Featured papers.** Add `pages/publications/<slug>.md` with `paper` set to the bibliography key and a short `description` in the front matter. The build fills in the title, journal, year, authors, and source links. It also links the title to this page wherever the paper appears on Home, Research, and Publications. Include a verified contribution, a figure using published aggregate data, and related papers. Use a verified author abstract or a short summary linked to the published abstract. Only link code released for that study.
+**Featured papers.** Add `pages/publications/<slug>.md` with `paper` set to the bibliography key and a short `description` in the front matter. The build fills in the title, journal, year, authors, and source links. It also links the title to this page wherever the paper appears on Home, Research, and Publications. Include a verified contribution, a figure using published aggregate data, and related papers. Use a verified author abstract or a short summary linked to the published abstract. Use `code` for the public HTTPS address of code released for that study. `thumbnail` selects a reviewed figure template and `search_terms` adds abbreviations. Other papers receive topic illustrations. Keep aggregate figure counts synchronized with the paper page.
+
+**Bibliography.** The card and compact views share the same underlying citations. An optional `pmids` map in `pages/publications.md` fills verified IDs missing from the export. Zotero takes precedence. BibTeX export uses only public citation fields. Site filters, text search and the list view can be combined, for example `/publications/?topic=neuromodulation&q=stimulation&view=list`.
 
 **About & CV.** Maintain the short biography, education, appointments, honors, service, talks, and speaker resources in `pages/about.md`. The full CV is the linked PDF.
 
 **A research project.** Copy `pages/projects/ai-evidence-screening.md`, edit it, and link it from the appropriate section in `pages/research.md`.
 
-**Research figure.** The `<!-- figure:dbs -->` marker inserts `templates/dbs-figure.html` on Research and the paper page. The chart uses published aggregate counts from [Thrash et al. (2026)](https://doi.org/10.1016/j.neurom.2026.08.008). The SVG widths match the patient counts in the table. Each bar uses the full review population of 875 as its scale. Outcome groups overlap.
+**Research figure.** The `<!-- figure:dbs -->` marker inserts `templates/dbs-figure.html` on the clinical neuromodulation topic and the paper page. The chart uses published aggregate counts from [Thrash et al. (2026)](https://doi.org/10.1016/j.neurom.2026.08.008). The SVG widths match the patient counts in the table. Each bar uses the full review population of 875 as its scale. Outcome groups overlap.
 
 **Teaching.** Keep roles, lectures, and mentorship in `pages/teaching.md`. About retains the old `#teaching` anchor and links to the full page.
 
-**Home.** `pages/home.md` holds the hero and the closed-loop strip as raw HTML, then Markdown. Research and Teaching use definition lists with a linked topic followed by the role or affiliation. Keep the project details and software on this site so readers can find them without a separate lab site. `<!-- pubs:compact key ... -->` fills Selected Publications from the bibliography. `<!-- writing:recent -->` adds Recent Writing with up to three published posts.
+**Home.** `<!-- areas:featured -->` shares the research links and figures with Research. `<!-- latest:work -->` lists the newest three items from the bibliography, published writing, and dated software. Use `released: YYYY-MM-DD` for a verified release, or `listed: YYYY-MM-DD` for the date a tool first appeared on the site. An optional `listing` gives the title for this list. `<!-- pubs:compact key ... -->` keeps the handpicked publications separate.
 
 **A CV-style entry** in any page:
 
@@ -95,7 +99,7 @@ The first paragraph is the date column; everything after it sits on the right.
     ---
     title: Why a medical student is doing a neuroengineering PhD
     date: 2027-01-12
-    summary: One sentence, shown on /writing/, on Home and in the feed.
+    summary: One sentence, shown on /writing/ and in the feed.
     updated: 2027-02-03        # optional; shown as "updated February 3, 2027"
     draft: true                # optional; drafts show only in the preview
     ---
@@ -106,6 +110,6 @@ The page shows the title, then "January 12, 2027 • 4 min read" (words / 230, r
 
 **A piece published elsewhere.** The same front matter plus `external: <url>` and `outlet: <name>` (both are required together), and no body. It is listed under Published Elsewhere, links to the outlet, and has no page here.
 
-**Related reading.** Use an optional `related` map in either kind of post to link to papers or other pages on this site. See `writing/posts/the-tortilla-gap.md`. Link back to the piece with `/writing/#<slug>`. The extra links stay out of the RSS summary.
+**Related reading.** Use an optional `related` map in either kind of post to link to papers or other pages on this site. See `writing/posts/the-tortilla-gap.md`. Use `<!-- writing:post the-tortilla-gap -->` on a topic page to include a published piece with its outlet and summary. Link back to the piece with `/writing/#<slug>`. The extra links stay out of the RSS summary.
 
 The build stops on a date that is not YYYY-MM-DD, an `updated` earlier than `date`, or an `external` without an `outlet` (or the reverse), and lists every problem at once.
