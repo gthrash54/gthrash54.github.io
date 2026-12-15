@@ -88,4 +88,4 @@ Project:RISE Research Equity Lecture, UAB\
 Opening session of a four-week series for medical students in Lebanon
 :::
 
-[All talks and presentations](/about/#talks)
+[Selected talks and presentations](/about/#talks)

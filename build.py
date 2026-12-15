@@ -14,7 +14,7 @@ The Writing feed link appears once a post is published. Commonplace is local pre
 
 Page front matter: `title` and `description` (required), `nav` (the current nav item),
 `heading: false` (the page writes its own h1), `jsonld: true` (home only),
-`now: YYYY-MM` (the About page's Now section), `class: home` (a class on <body>, for styles
+`now: YYYY-MM` (optional dated section), `class: home` (a class on <body>, for styles
 that belong to one page).
 
 Post front matter: `title`, `date` (YYYY-MM-DD) and `summary` (required); `updated: YYYY-MM-DD`;
@@ -94,7 +94,7 @@ REDIRECTS = {
 OWNER = "Thrash"           # family name set in bold in author lists
 MAX_AUTHORS = 15           # longer author lists become: first 3, the owner, et al.
 LEAD_AUTHORS = 3
-NOW_MAX_DAYS = 90          # warn when the About page's Now section is older than this
+NOW_MAX_DAYS = 90          # warn when an optional Now section is older than this
 HOME_RECENT = 3            # maximum items per recent section
 WORDS_PER_MINUTE = 230     # reading speed for a post's "N min read"
 

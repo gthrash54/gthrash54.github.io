@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=610fb2af">
+<link rel="stylesheet" href="/style.css?v=2f64d967">
 </head>
 <body>
 <div class="margin-neurons" aria-hidden="true"><svg viewBox="0 0 160 777" preserveAspectRatio="xMidYMin meet"><use href="/img/cajal-cortex.svg#cortex" width="160" height="777"/></svg></div>
@@ -53,12 +53,7 @@ Dr. Harrison Walker · Planned dissertation laboratory</p>
 <li>Neural signals for adaptive DBS and brain–computer interfaces</li>
 </ul>
 </div>
-<h3 id="tools">DBS Software</h3>
-<ul>
-<li><a href="https://github.com/gthrash54/clean_dbs">clean_dbs</a> loads and cleans intraoperative recordings.</li>
-<li><a href="https://github.com/gthrash54/preprocess_dbs">preprocess_dbs</a> prepares recordings for analysis in Python using MNE.</li>
-<li><a href="https://github.com/gthrash54/analyze_dbs">analyze_dbs</a> measures evoked responses. In development.</li>
-</ul>
+<p><a href="#tools">Software for DBS recordings</a></p>
 <h2 id="neuromodulation">Clinical Neuromodulation</h2>
 <div class="entry">
 <p>2023 – present</p>
@@ -70,6 +65,28 @@ Dr. Marshall Holland</p>
 <li>Review of clinical trials of neuromodulation for drug-resistant hypertension</li>
 </ul>
 </div>
+<figure class="outcome-figure" aria-labelledby="outcome-title">
+  <figcaption>
+    <strong id="outcome-title">Restless legs syndrome after deep brain stimulation</strong>
+    <span>Systematic review of 18 studies with 875 patients</span>
+  </figcaption>
+  <table aria-label="Studies and patients contributing to each outcome">
+    <thead>
+      <tr><th scope="col">Outcome</th><th scope="col">Studies</th><th scope="col">Patients</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Levodopa equivalent dose</th><td>10</td>
+        <td><span class="sample"><svg aria-hidden="true" viewBox="0 0 875 10" preserveAspectRatio="none"><rect width="745" height="10"/></svg>745</span></td></tr>
+      <tr><th scope="row">Symptom severity (IRLS)</th><td>10</td>
+        <td><span class="sample"><svg aria-hidden="true" viewBox="0 0 875 10" preserveAspectRatio="none"><rect width="479" height="10"/></svg>479</span></td></tr>
+      <tr><th scope="row">New onset of restless legs syndrome</th><td>3</td>
+        <td><span class="sample"><svg aria-hidden="true" viewBox="0 0 875 10" preserveAspectRatio="none"><rect width="227" height="10"/></svg>227</span></td></tr>
+    </tbody>
+  </table>
+  <p>Patients could contribute to more than one outcome.</p>
+  <p>Ten studies reported symptom scores before and after DBS. The weighted mean change on the International Restless Legs Syndrome Rating Scale (IRLS, 0–40) was −9.6 points.</p>
+  <cite><a href="https://doi.org/10.1016/j.neurom.2026.08.008">Thrash et al., Neuromodulation (2026)</a></cite>
+</figure>
 <div class="cards">
 <div class="card"><p>Neuromodulation: Technology at the Neural Interface • 2026</p><p><a href="https://doi.org/10.1016/j.neurom.2026.08.008">Therapeutic Deep Brain Stimulation for Restless Legs Syndrome: A Systematic Review and Meta-Analysis</a></p><p><strong>Thrash GW</strong>, et al.</p></div>
 <div class="card"><p>Stereotactic and Functional Neurosurgery • 2026</p><p><a href="https://doi.org/10.1159/000553453">Spinal Cord Stimulation Effects on Restless Legs Syndrome: A Single Center Experience</a></p><p>Wang EL, et al.</p></div>
@@ -96,7 +113,24 @@ Lead Advisor since July 2026 · Director, 2024 to July 2026</p>
 <div class="card"><p>Neuroradiology • 2026</p><p><a href="https://doi.org/10.1007/s00234-026-04187-2">Multi-Pedicle versus Single-Pedicle Middle Meningeal Artery Embolization for Nonacute Subdural Hematoma</a></p><p><strong>Thrash GW</strong>, et al.</p></div>
 </div>
 <p><a href="/publications/">All publications</a></p>
-<h2 id="research-software">Other Research Software</h2>
+<h2 id="research-software">Research Software</h2>
+<h3 id="tools">Intraoperative DBS Recordings</h3>
+<div class="entry">
+<p>Cleaning</p>
+<p><strong><a href="https://github.com/gthrash54/clean_dbs">clean_dbs</a></strong><br />
+Loading and cleaning intraoperative DBS recordings in Python</p>
+</div>
+<div class="entry">
+<p>Preprocessing</p>
+<p><strong><a href="https://github.com/gthrash54/preprocess_dbs">preprocess_dbs</a></strong><br />
+Signal preprocessing with MNE-Python</p>
+</div>
+<div class="entry">
+<p>Analysis</p>
+<p><strong><a href="https://github.com/gthrash54/analyze_dbs">analyze_dbs</a></strong> <em>(in development)</em><br />
+Measurement of stimulation-evoked responses, including ERNA</p>
+</div>
+<h3 id="additional-tools">Additional Tools</h3>
 <ul>
 <li><a href="/projects/dbs-recording-inventory/">DBS recording inventory</a> checks recording files and catalogs leads, contacts, and signals.</li>
 <li><a href="/projects/neuroeval/">NeuroEval</a> tests whether a coding agent can recover a known neural signal from a flawed analysis pipeline.</li>

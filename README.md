@@ -56,9 +56,11 @@ The public build excludes Commonplace, and Git ignores its former source folder.
 
 **A paper publishes.** Zotero's Better BibTeX export updates `~/Dropbox/CV/publications.bib`. The next build lists it on Publications. Remove it from the In Press or Under Review list in `pages/publications.md`. Use `<!-- pubs:compact thrash2026neures ... -->` for selected papers on Home and Research.
 
-**The Now section.** Edit the bullets in `pages/about.md` and set `now: YYYY-MM` in its front matter. The build warns when it is more than 90 days old.
+**About & CV.** Maintain the short biography, education, appointments, honors, service, talks, and speaker resources in `pages/about.md`. The full CV is the linked PDF.
 
 **A research project.** Copy `pages/projects/ai-evidence-screening.md`, edit it, and link it from the appropriate section in `pages/research.md`.
+
+**Research figure.** The chart in `pages/research.md` uses published aggregate counts from [Thrash et al. (2026)](https://doi.org/10.1016/j.neurom.2026.08.008). The SVG widths match the patient counts in the table. Each bar uses the full review population of 875 as its scale. Outcome groups overlap.
 
 **Teaching.** Keep roles, lectures, and mentorship in `pages/teaching.md`. About retains the old `#teaching` anchor and links to the full page.
 

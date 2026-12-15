@@ -15,6 +15,7 @@ class: home
 <div>
 <h1>Garrett W. Thrash</h1>
 <p class="status">MD Candidate (Class of 2027) <span aria-hidden="true">•</span> <span>Incoming PhD Student, Neuroengineering (2027)</span></p>
+<p class="affiliation">University of Alabama at Birmingham</p>
 <p class="lede">I study adaptive deep brain stimulation in Dr. Harrison Walker’s lab at UAB. I use signal processing and machine learning to analyze brain activity recorded during surgery.</p>
 <p class="links"><a href="mailto:gthrash@uab.edu">Email</a> <a href="/cv.pdf">CV (PDF)</a> <a href="https://scholar.google.com/citations?user=FJ4ulF4AAAAJ" rel="me">Scholar</a> <a href="https://orcid.org/0009-0008-1061-8679" rel="me">ORCID</a> <a href="https://github.com/gthrash54" rel="me">GitHub</a></p>
 </div>
@@ -51,11 +52,11 @@ class: home
 [Global neurosurgery and access to care](/research/#equity)
 :   Lead Advisor, Global Neurosurgery Research Group, Mission:Brain Foundation
 
-[Research and software](/research/)
+[All research](/research/) · [Research software](/research/#research-software)
 
 ## Selected Publications
 
-<!-- pubs:compact Thrash.etal2026TherapeuticDeep thrash2026neures thrash2024clitri -->
+<!-- pubs:compact Thrash.etal2026MultipedicleSinglepedicle Thrash.etal2026TherapeuticDeep thrash2026neures -->
 
 [All publications](/publications/)
 

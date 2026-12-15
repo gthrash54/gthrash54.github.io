@@ -17,11 +17,7 @@ Dr. Harrison Walker · Planned dissertation laboratory
 - Neural signals for adaptive DBS and brain–computer interfaces
 :::
 
-### DBS Software {#tools}
-
-- [clean_dbs](https://github.com/gthrash54/clean_dbs) loads and cleans intraoperative recordings.
-- [preprocess_dbs](https://github.com/gthrash54/preprocess_dbs) prepares recordings for analysis in Python using MNE.
-- [analyze_dbs](https://github.com/gthrash54/analyze_dbs) measures evoked responses. In development.
+[Software for DBS recordings](#tools)
 
 ## Clinical Neuromodulation {#neuromodulation}
 
@@ -35,6 +31,31 @@ Dr. Marshall Holland
 - Retrospective study of restless legs symptoms and sleep after spinal cord stimulation for chronic pain
 - Review of clinical trials of neuromodulation for drug-resistant hypertension
 :::
+
+```{=html}
+<figure class="outcome-figure" aria-labelledby="outcome-title">
+  <figcaption>
+    <strong id="outcome-title">Restless legs syndrome after deep brain stimulation</strong>
+    <span>Systematic review of 18 studies with 875 patients</span>
+  </figcaption>
+  <table aria-label="Studies and patients contributing to each outcome">
+    <thead>
+      <tr><th scope="col">Outcome</th><th scope="col">Studies</th><th scope="col">Patients</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Levodopa equivalent dose</th><td>10</td>
+        <td><span class="sample"><svg aria-hidden="true" viewBox="0 0 875 10" preserveAspectRatio="none"><rect width="745" height="10"/></svg>745</span></td></tr>
+      <tr><th scope="row">Symptom severity (IRLS)</th><td>10</td>
+        <td><span class="sample"><svg aria-hidden="true" viewBox="0 0 875 10" preserveAspectRatio="none"><rect width="479" height="10"/></svg>479</span></td></tr>
+      <tr><th scope="row">New onset of restless legs syndrome</th><td>3</td>
+        <td><span class="sample"><svg aria-hidden="true" viewBox="0 0 875 10" preserveAspectRatio="none"><rect width="227" height="10"/></svg>227</span></td></tr>
+    </tbody>
+  </table>
+  <p>Patients could contribute to more than one outcome.</p>
+  <p>Ten studies reported symptom scores before and after DBS. The weighted mean change on the International Restless Legs Syndrome Rating Scale (IRLS, 0–40) was −9.6 points.</p>
+  <cite><a href="https://doi.org/10.1016/j.neurom.2026.08.008">Thrash et al., Neuromodulation (2026)</a></cite>
+</figure>
+```
 
 <!-- pubs:compact Thrash.etal2026TherapeuticDeep wang2026spicor -->
 
@@ -61,7 +82,32 @@ Lead Advisor since July 2026 · Director, 2024 to July 2026
 
 [All publications](/publications/)
 
-## Other Research Software {#research-software}
+## Research Software {#research-software}
+
+### Intraoperative DBS Recordings {#tools}
+
+::: entry
+Cleaning
+
+**[clean_dbs](https://github.com/gthrash54/clean_dbs)**\
+Loading and cleaning intraoperative DBS recordings in Python
+:::
+
+::: entry
+Preprocessing
+
+**[preprocess_dbs](https://github.com/gthrash54/preprocess_dbs)**\
+Signal preprocessing with MNE-Python
+:::
+
+::: entry
+Analysis
+
+**[analyze_dbs](https://github.com/gthrash54/analyze_dbs)** *(in development)*\
+Measurement of stimulation-evoked responses, including ERNA
+:::
+
+### Additional Tools
 
 - [DBS recording inventory](/projects/dbs-recording-inventory/) checks recording files and catalogs leads, contacts, and signals.
 - [NeuroEval](/projects/neuroeval/) tests whether a coding agent can recover a known neural signal from a flawed analysis pipeline.
