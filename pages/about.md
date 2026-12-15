@@ -7,11 +7,11 @@ now: 2026-12
 
 <figure class="portrait"><img src="/headshot.jpg" alt="Garrett Thrash with his son on his shoulders" width="900" height="900"></figure>
 
-I am a fourth-year medical student at the UAB Heersink School of Medicine and an incoming PhD student in Neuroengineering (2027) at the University of Alabama at Birmingham. I am in Dr. Harrison Walker's lab, where I work on machine-learning decoding of subthalamic nucleus recordings, including evoked resonant neural activity (ERNA), for adaptive deep brain stimulation and brain–computer interfaces.
+I am a fourth-year medical student at the UAB Heersink School of Medicine and an incoming PhD student in Neuroengineering (2027) at the University of Alabama at Birmingham.
 
-My work to date spans neuromodulation for movement and sleep disorders, evidence synthesis and meta-analysis in neurosurgery and neurology, and equitable access to neurological care in low- and middle-income countries. Before medicine I studied chemistry at Birmingham-Southern College, where I also played football, and I grew up working on a potato farm in northeast Alabama. I am also a 2026–2027 Doximity Op-Med Medical Writing Fellow.
+I grew up working on a potato farm in northeast Alabama and studied chemistry at Birmingham-Southern College, where I played football.
 
-Open to research collaborations, speaking, and conversations with people building neurotechnology.
+[Email](mailto:gthrash@uab.edu) · [Download CV (PDF)](/cv.pdf) · [Talks](#talks) · [Speaker bios](#organizers)
 
 <div class="clear"></div>
 
@@ -20,7 +20,9 @@ Open to research collaborations, speaking, and conversations with people buildin
 ::: entry
 {{now}}
 
-- Research in the Walker Lab: decoding subthalamic nucleus recordings made during DBS surgery, including evoked resonant neural activity (ERNA).
+- [Adaptive deep brain stimulation](/research/#adaptive-dbs), Walker Lab, UAB Neurology
+- [Medical student tutoring](/teaching/#medical-education), Office of Medical Student Services, UAB Heersink
+- [Doximity Op-Med Medical Writing Fellow](/writing/), 2026–2027
 :::
 
 ## Curriculum Vitae {#cv}
@@ -204,66 +206,9 @@ May 2023
 
 Posters and abstracts are listed with the [publications](/publications/#posters).
 
-## Teaching {#teaching}
+## Teaching & Mentorship {#teaching}
 
-::: entry
-Spring 2027 (exp.)
-
-**Developing the Medical Learner, UAB Heersink School of Medicine**\
-Program Coordinator II, Office of Medical Student Services
-
-- Instructional support for a spring remediation course for first-year medical students, taught by Drs. Will Brooks and Brook Hubner: in-person active-learning sessions on prioritizing foundational science content, learning-science labs, and professional development.
-- Curriculum development for the course.
-- Holistic one-on-one coaching for students in remediation, guiding individual development plans across learning strategies, professional development, and personal well-being.
-:::
-
-::: entry
-2026 – present
-
-**Office of Medical Student Services, UAB Heersink School of Medicine**\
-Program Coordinator II
-
-- Drive AI integration in medical education across Medical Student Services, applying agentic engineering and LLM workflows.
-- Coordinate the medical student tutoring program.
-:::
-
-::: entry
-2026 – present
-
-**Select Med Tutors**\
-USMLE Tutor
-
-- Remote tutor for USMLE Step 1 and Step 2 CK.
-:::
-
-::: entry
-2023 – present
-
-**Research Mentorship**\
-Medical, international, graduate, undergraduate, and high school trainees
-
-- Individually mentored 19 trainees: 9 medical students, 3 international trainees, 1 incoming PhD student, 5 undergraduates, and 1 high school student.
-- Teach research methods, systematic review and meta-analysis, scientific writing, and medical school, residency, and graduate school applications. Mentees are authors on published papers, manuscripts under review, and conference presentations, including an undergraduate mentee's first- and corresponding-author paper in *Stereotactic and Functional Neurosurgery* (2026).
-- Helped plan project assignments and mentor matching for 15 Sierra Leonean students (2025) and co-developed the research-skills surveys for the Mission:Brain Research Peer Mentorship Program. The full mentee list is in the [CV](/cv.pdf).
-:::
-
-::: entry
-2024 – 2025
-
-**Multidisciplinary Research Stewardship, UAB**\
-Neurosurgery Liaison
-
-- Hosted office hours and presentations on research fundamentals for medical students and connected students interested in neurosurgery with career mentors.
-:::
-
-::: entry
-2021 – 2023
-
-**Birmingham-Southern College**\
-Chemistry tutor; teaching assistant, cell and molecular biology laboratory
-
-- Tutored analytical and organic chemistry and biochemistry; led laboratory sections, including grading.
-:::
+[Teaching appointments, research mentorship, and selected lectures](/teaching/)
 
 ## For Organizers {#organizers}
 

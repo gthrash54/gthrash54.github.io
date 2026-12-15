@@ -1,6 +1,6 @@
 ---
 title: NeuroEval
-description: A benchmark that tests whether AI coding agents can repair a flawed electrophysiology pipeline, agentically engineered by Garrett W. Thrash.
+description: Garrett W. Thrash's benchmark for testing whether AI coding agents can repair a flawed electrophysiology pipeline and recover a known signal.
 nav: research
 ---
 
@@ -13,7 +13,7 @@ Working release
 ::: entry
 Role
 
-Agentically engineered by me
+I directed AI coding agents to build the benchmark.
 :::
 
 ::: entry
@@ -50,8 +50,4 @@ Demonstration suite, eight recordings:
 
 The partial repair shows why the in-window score matters. On the first 500 Hz case, it tracked the neural waveform almost perfectly outside the stimulation windows (correlation 0.9998), yet its error inside them was 12 times the clean signal's RMS voltage. On eight new recordings generated from a seed chosen by an independent reviewer, the agent's repair cut median beta-power error from 83.15% in the starter to 0.086%.
 
-## How it was built
-
-NeuroEval is one of 11 biomedical research tools I directed parallel coding agents to build, including tools for manuscript tables, evidence synthesis, neuroscience dataset discovery, and literature verification. Each tool passes automated tests and a review by a separate agent, tied to the exact source version, then end-to-end trials on public or synthetic inputs.
-
-[Agentic engineering](/research/#agentic)
+[Research software](/research/#research-software)

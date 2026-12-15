@@ -6,10 +6,9 @@ Sources and what they become:
     pages/404.md                -> 404.html
     pages/<name>.md             -> <name>/index.html
     pages/projects/<slug>.md    -> projects/<slug>/index.html
-    writing/posts/<slug>.md     -> writing/index.html, always (each section says "Coming soon." while
-                                   empty); writing/<slug>/index.html for each post hosted here, and
-                                   feed.xml once anything is published (a post with `draft: true`
-                                   is not)
+    writing/posts/<slug>.md     -> writing/index.html with nonempty sections, plus
+                                   writing/<slug>/index.html for each post hosted here and
+                                   feed.xml once anything is published
 Also generated: redirect pages for the old addresses, sitemap.xml, build-manifest.txt.
 The Writing feed link appears once a post is published. Commonplace is local preview only.
 
@@ -29,7 +28,7 @@ Tokens a page body can use; they are replaced after pandoc renders the page:
                                     the title linked to its DOI (or PubMed), the first author
     {{pub_count}}                   number of peer-reviewed publications
     {{now}}                         the `now:` month spelled out, e.g. "October 2026"
-    <!-- writing:recent -->         the Writing heading and newest posts, or "Coming soon."
+    <!-- writing:recent -->         Recent Writing and the newest posts, omitted when empty
     <!-- commonplace:recent -->     the Commonplace heading and newest entries, or "Coming soon."
 
 Publications come from the Better BibTeX export named in site.json (the same file the LaTeX CV
@@ -90,7 +89,7 @@ REDIRECTS = {
     "publications.html": ("/publications/", {"publications": "/publications/", "presentations": "/publications/#posters"}),
     "talks.html": ("/about/#talks", {
         "lectures": "/about/#invited-lectures", "talks": "/about/#oral-presentations",
-        "teaching": "/about/#teaching", "speaker": "/about/#organizers"}),
+        "teaching": "/teaching/", "speaker": "/about/#organizers"}),
 }
 OWNER = "Thrash"           # family name set in bold in author lists
 MAX_AUTHORS = 15           # longer author lists become: first 3, the owner, et al.
@@ -444,8 +443,10 @@ def recent_section(heading: str, anchor: str, cards: list[str], more_href: str, 
 
 
 def writing_recent(posts: list[Post]) -> str:
-    """Home's Writing section: the newest posts, here or elsewhere. `posts` is newest first."""
-    return recent_section("Writing", "writing", [post_card(p) for p in posts[:HOME_RECENT]],
+    """Home's newest posts, here or elsewhere. Omit the section until there is a post."""
+    if not posts:
+        return ""
+    return recent_section("Recent Writing", "writing", [post_card(p) for p in posts[:HOME_RECENT]],
                           "/writing/", "All writing")
 
 
@@ -504,7 +505,8 @@ def substitute(text: str, values: dict[str, str], where: str) -> str:
 
 
 NAV = [("Research", "/research/", "research"), ("Publications", "/publications/", "publications"),
-       ("Writing", "/writing/", "writing"), ("About &amp; CV", "/about/", "about"), ("CV (PDF)", "/cv.pdf", "")]
+       ("Teaching", "/teaching/", "teaching"), ("Writing", "/writing/", "writing"),
+       ("About &amp; CV", "/about/", "about")]
 
 
 def nav_html(current: str) -> str:
@@ -649,11 +651,15 @@ def feed_xml(name: str, page: str, feed: str, items: list[FeedItem]) -> str:
 
 
 def writing_index(posts: list[Post]) -> str:
-    """Body of /writing/: Essays (hosted here), then Published Elsewhere, each newest first or "Coming soon."."""
+    """List essays and external pieces newest first, skipping empty sections."""
     here = [post_card(p) for p in posts if not p.external]
     elsewhere = [post_card(p) for p in posts if p.external]
-    return "\n".join(['<h2 id="essays">Essays</h2>', card_list(here),
-                      '<h2 id="published-elsewhere">Published Elsewhere</h2>', card_list(elsewhere)])
+    sections = []
+    if here:
+        sections.extend(['<h2 id="essays">Essays</h2>', card_list(here)])
+    if elsewhere:
+        sections.extend(['<h2 id="published-elsewhere">Published Elsewhere</h2>', card_list(elsewhere)])
+    return "\n".join(sections)
 
 
 def reading_minutes(body_html: str) -> int:

@@ -46,20 +46,23 @@ The public build excludes Commonplace, and Git ignores its former source folder.
 ## House rules
 
 - **Status wording** matches the CV: "MD Candidate (Class of 2027) • Incoming PhD Student, Neuroengineering (2027)". Not physician, engineer, clinician or founder. Revisit at formal enrollment in May 2027.
-- **Software built by coding agents is labeled** "Agentically engineered by me". Code Garrett wrote or built with AI assistance (clean_dbs, preprocess_dbs, analyze_dbs) gets no label: some AI assistance is assumed in all coding now.
-- **Nothing interactive goes up unless Garrett designed it.** Planned spots say "Coming soon."
+- **Research and Teaching use short academic outlines.** List affiliations, roles, dates, research topics, and selected work. Keep personal projects off the site.
+- **Credit AI implementation** once beside the relevant group of research tools and on each project page. The three DBS toolboxes Garrett writes with AI assistance do not need that credit.
+- **Nothing interactive goes up unless Garrett designed it.** Omit empty sections.
 - **No patient-level data**, in figures or anywhere else.
 - American English; no em dashes. The checker enforces both.
 
 ## Common edits
 
-**A paper publishes.** Zotero's Better BibTeX export updates `~/Dropbox/CV/publications.bib`; the next build lists it. Remove it from the In Press or Under Review list in `pages/publications.md`, and add its key to a theme on `pages/research.md` (keys look like `<!-- pubs:keys thrash2026neures ... -->`).
+**A paper publishes.** Zotero's Better BibTeX export updates `~/Dropbox/CV/publications.bib`. The next build lists it on Publications. Remove it from the In Press or Under Review list in `pages/publications.md`. Use `<!-- pubs:compact thrash2026neures ... -->` for selected papers on Home and Research.
 
 **The Now section.** Edit the bullets in `pages/about.md` and set `now: YYYY-MM` in its front matter. The build warns when it is more than 90 days old.
 
-**A project.** Copy `pages/projects/ai-evidence-screening.md`, edit it, and add an entry under Tools in `pages/research.md`.
+**A research project.** Copy `pages/projects/ai-evidence-screening.md`, edit it, and link it from the appropriate section in `pages/research.md`.
 
-**Home.** `pages/home.md` holds the hero and the closed-loop strip as raw HTML, then Markdown. Its Research list is a `:::: cards` block of `::: card` items (first paragraph the dates, then the linked title, then the place). `<!-- pubs:compact key ... -->` fills Selected Publications from the bibliography. `<!-- writing:recent -->` adds the Writing heading and up to three recent posts, or "Coming soon." when empty.
+**Teaching.** Keep roles, lectures, and mentorship in `pages/teaching.md`. About retains the old `#teaching` anchor and links to the full page.
+
+**Home.** `pages/home.md` holds the hero and the closed-loop strip as raw HTML, then Markdown. Research and Teaching use `:::: cards` blocks with a label and a linked topic per item. `<!-- pubs:compact key ... -->` fills Selected Publications from the bibliography. `<!-- writing:recent -->` adds Recent Writing with up to three published posts.
 
 **A CV-style entry** in any page:
 
@@ -77,7 +80,7 @@ The first paragraph is the date column; everything after it sits on the right.
 
 ## Writing
 
-`/writing/` is always built and always in the navigation. It has two sections, **Essays** (posts hosted here) and **Published Elsewhere** (posts that link out), each newest first, or "Coming soon." while empty. The feed (`/feed.xml`) and its link in every page's head appear once anything is published, and cover both kinds.
+`/writing/` is always built and always in the navigation. **Essays** lists posts hosted here. **Published Elsewhere** lists posts that link out. Each appears once it has at least one post, newest first. The feed (`/feed.xml`) and its link in every page's head appear once anything is published, and cover both kinds.
 
 **An essay hosted here.** Write `writing/posts/<slug>.md`; the file name is the address (`/writing/<slug>/`).
 

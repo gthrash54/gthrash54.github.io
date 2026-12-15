@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Personal AI Infrastructure | Garrett W. Thrash</title>
-<meta name="description" content="Scheduled agents, review gates and verification tools for research, medical education and administration, agentically engineered by Garrett W. Thrash.">
-<link rel="canonical" href="https://garrettthrash.com/projects/ai-infrastructure/">
+<title>Teaching &amp; Mentorship | Garrett W. Thrash</title>
+<meta name="description" content="Garrett W. Thrash’s work mentoring student researchers, coordinating tutoring at UAB Heersink School of Medicine, and teaching research methods.">
+<link rel="canonical" href="https://garrettthrash.com/teaching/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Personal AI Infrastructure | Garrett W. Thrash">
-<meta property="og:description" content="Scheduled agents, review gates and verification tools for research, medical education and administration, agentically engineered by Garrett W. Thrash.">
-<meta property="og:url" content="https://garrettthrash.com/projects/ai-infrastructure/">
+<meta property="og:title" content="Teaching &amp; Mentorship | Garrett W. Thrash">
+<meta property="og:description" content="Garrett W. Thrash’s work mentoring student researchers, coordinating tutoring at UAB Heersink School of Medicine, and teaching research methods.">
+<meta property="og:url" content="https://garrettthrash.com/teaching/">
 <meta property="og:image" content="https://garrettthrash.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&amp;display=swap">
-<link rel="stylesheet" href="/style.css?v=40295fa4">
+<link rel="stylesheet" href="/style.css?v=62d1a730">
 </head>
 <body>
 <div class="margin-neurons" aria-hidden="true"><svg viewBox="0 0 160 777" preserveAspectRatio="xMidYMin meet"><use href="/img/cajal-cortex.svg#cortex" width="160" height="777"/></svg></div>
@@ -32,43 +32,77 @@
   <div class="wrap bar">
     <a class="brand" href="/"><svg class="lead" viewBox="0 0 10 30" aria-hidden="true"><path d="M3 0V25.5a2 2 0 0 0 4 0V0" fill="none" stroke="currentColor" stroke-width="1"/><rect x="3" y="9" width="4" height="2.6" fill="currentColor"/><rect x="3" y="13.4" width="4" height="2.6" fill="currentColor"/><rect class="on" x="3" y="17.8" width="4" height="2.6"/><rect x="3" y="22.2" width="4" height="2.6" fill="currentColor"/></svg>Garrett W. Thrash</a>
     <nav class="site-nav" aria-label="Site">
-      <a href="/research/" aria-current="page">Research</a>
+      <a href="/research/">Research</a>
       <a href="/publications/">Publications</a>
+      <a href="/teaching/" aria-current="page">Teaching</a>
       <a href="/writing/">Writing</a>
       <a href="/about/">About &amp; CV</a>
-      <a href="/cv.pdf">CV (PDF)</a>
     </nav>
   </div>
 </header>
 <main class="wrap">
-<h1 class="page-title">Personal AI Infrastructure</h1>
+<h1 class="page-title">Teaching &amp; Mentorship</h1>
+<h2 id="medical-education">Medical Education</h2>
 <div class="entry">
-<p>Status</p>
-<p>In use</p>
+<p>2026 – present</p>
+<p><strong>UAB Heersink School of Medicine</strong><br />
+Program Coordinator II, Office of Medical Student Services<br />
+Medical student tutoring program and AI in medical education</p>
 </div>
 <div class="entry">
-<p>Role</p>
-<p>Agentically engineered by me</p>
+<p>2026 – present</p>
+<p><strong>Select Med Tutors</strong><br />
+Tutor for USMLE Step 1 and Step 2 CK</p>
 </div>
 <div class="entry">
-<p>Stack</p>
-<p>Python, SQLite, Git, systemd, Obsidian, Codex, Claude Code, MATLAB</p>
+<p>Spring 2027</p>
+<p><strong>Developing the Medical Learner, UAB Heersink</strong> <em>(planned)</em><br />
+Curriculum development and individual coaching for first-year medical students</p>
+</div>
+<h2 id="mentorship">Research Mentorship</h2>
+<div class="entry">
+<p>2023 – present</p>
+<p><strong>Individual mentorship of 19 trainees</strong><br />
+Study design, systematic reviews, meta-analysis, and scientific writing<br />
+<a href="/cv.pdf">Mentees and projects (CV)</a></p>
 </div>
 <div class="entry">
-<p>Code</p>
-<p>Private, because it runs on my own accounts</p>
+<p>2025</p>
+<p><strong>Mission:Brain Research Peer Mentorship Program</strong><br />
+Mentor matching and project planning for 15 students in Sierra Leone<br />
+Research skills survey design</p>
 </div>
-<p>Agent workflows in three tracks: neuroengineering research, medical education, and administration. One agent builds, a different agent reviews, and regression tests check the result. The production code for my PhD stays mine to write.</p>
-<ul>
-<li><strong>Scheduled agents.</strong> Seven unattended Claude Code jobs on systemd timers: a daily neuroscience literature digest, mail alerts, deadline reminders, a morning agenda, and recurring CV and toolbox checks. A permission guard limits each agent to an allow-list of tools, with no shell access, and lets it send email only to me.</li>
-<li><strong>Literature and funding pipeline.</strong> Retrieves and deduplicates public records from PubMed, bioRxiv, medRxiv, arXiv and Grants.gov, tracks incomplete searches, and turns the daily collection into a weekly Obsidian digest.</li>
-<li>Automated <strong>research paper filing</strong> in Obsidian and Dropbox with PubMed and arXiv metadata verification.</li>
-<li><strong>Medical-education grading pilot.</strong> Checks AI scores against versioned rubrics and the quotations that support them. Blinded grading sessions matched both synthetic reference scores, and test controls caught both overcredit and missed credit.</li>
-<li><strong>MATLAB-to-Python verification harness.</strong> Runs Python in isolation and compares its output with MATLAB on synthetic inputs. It reproduced all 21 reference values and caught a channel-axis error that kept the array shape intact.</li>
-<li>Built an <strong>isolated execution environment</strong> for autonomous research software development with restricted access and data integrity checks.</li>
-</ul>
-<p>The project has 91 passing tests.</p>
-<p><a href="/research/#agentic">Agentic engineering</a></p>
+<div class="entry">
+<p>2024 – 2025</p>
+<p><strong>Multidisciplinary Research Stewardship, UAB</strong><br />
+Neurosurgery Liaison<br />
+Research methods presentations, office hours, and mentor referrals</p>
+</div>
+<h2 id="undergraduate-teaching">Undergraduate Teaching</h2>
+<div class="entry">
+<p>2021 – 2023</p>
+<p><strong>Birmingham-Southern College</strong><br />
+Teaching assistant, Cell and Molecular Biology Laboratory<br />
+Tutor, analytical chemistry, organic chemistry, and biochemistry</p>
+</div>
+<h2 id="selected-lectures">Selected Lectures</h2>
+<div class="entry">
+<p>June 2026</p>
+<p><strong>Restless Legs Syndrome and Spinal Cord Stimulation</strong><br />
+UAB Neurosurgery Teaching Conference, with Dr. Marshall Holland</p>
+</div>
+<div class="entry">
+<p>July 2024</p>
+<p><strong>Rural Health</strong><br />
+Social Determinants of Health Grand Rounds, UAB Heersink School of Medicine</p>
+</div>
+<div class="entry">
+<p>April 2024</p>
+<p><strong>Systematic Review Methodology</strong><br />
+Project:RISE Research Equity Lecture, UAB<br />
+Opening session of a four-week series for medical students in Lebanon</p>
+</div>
+<p><a href="/about/#talks">All talks and presentations</a></p>
 
 </main>
 <footer class="colophon">

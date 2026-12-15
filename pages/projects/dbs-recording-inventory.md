@@ -1,6 +1,6 @@
 ---
 title: DBS Recording Inventory and Derivatives
-description: A staging toolchain for a multi-case intraoperative deep brain stimulation dataset, agentically engineered by Garrett W. Thrash.
+description: Garrett W. Thrash's software project for checking and cataloging recordings made during deep brain stimulation surgery.
 nav: research
 ---
 
@@ -13,7 +13,7 @@ In use
 ::: entry
 Role
 
-Agentically engineered by me
+I directed AI coding agents to build the inventory tools.
 :::
 
 ::: entry
@@ -25,9 +25,9 @@ Python
 ::: entry
 Code
 
-Private, because the data are patient recordings; available on request
+Private. Code available on request.
 :::
 
-A staging toolchain for a multi-case intraoperative dataset: verifies every raw file is readable, builds an inventory of leads, contacts, and streams per case, derives condition labels and task states, computes audio coherence and video motion traces for behavioral alignment, and writes de-identified derivatives to a separate store. Raw data and the identity crosswalk never leave the acquisition machine.
+The software checks that each recording opens and catalogs the leads, contacts, and signal streams for each case. It labels experimental conditions and task states, aligns behavioral measurements with the recordings, and stores de-identified results separately.
 
-[Agentic engineering](/research/#agentic)
+[Research software](/research/#research-software)

@@ -1,6 +1,6 @@
 ---
 title: AI-Assisted Evidence Screening
-description: A hybrid human and AI title-and-abstract screening pipeline for large systematic and scoping reviews, agentically engineered by Garrett W. Thrash.
+description: How Garrett W. Thrash combines human review and AI to screen titles and abstracts for systematic and scoping reviews.
 nav: research
 ---
 
@@ -13,7 +13,7 @@ In use
 ::: entry
 Role
 
-Agentically engineered by me
+I directed AI coding agents to build the screening pipeline.
 :::
 
 ::: entry
@@ -29,4 +29,4 @@ Hybrid human–AI screening for a scoping review of roughly 10,000 records.
 - The model then serves as second reviewer on the retained set, with human adjudication of every disagreement.
 - Designed to meet the 2025 Cochrane/Campbell/JBI/CEE position statement and the RAISE recommendations on AI in evidence synthesis.
 
-[Agentic engineering](/research/#agentic)
+[Research software](/research/#research-software)

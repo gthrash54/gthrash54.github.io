@@ -14,9 +14,9 @@ class: home
 <header class="hero">
 <div>
 <h1>Garrett W. Thrash</h1>
-<p class="status">MD Candidate (Class of 2027) • Incoming PhD Student, Neuroengineering (2027)</p>
-<p class="lede">In Dr. Harrison Walker’s lab I work on decoding subthalamic nucleus recordings, including evoked resonant neural activity (ERNA), for adaptive deep brain stimulation.</p>
-<p class="links"><a href="mailto:gthrash@uab.edu">Email</a> <a href="https://scholar.google.com/citations?user=FJ4ulF4AAAAJ" rel="me">Scholar</a> <a href="https://orcid.org/0009-0008-1061-8679" rel="me">ORCID</a> <a href="https://github.com/gthrash54" rel="me">GitHub</a> <a href="https://www.linkedin.com/in/garrett-thrash-311709430/" rel="me">LinkedIn</a></p>
+<p class="status">MD Candidate (Class of 2027) <span aria-hidden="true">•</span> <span>Incoming PhD Student, Neuroengineering (2027)</span></p>
+<p class="lede">I study adaptive deep brain stimulation in Dr. Harrison Walker’s lab at UAB. I use signal processing and machine learning to analyze brain activity recorded during surgery.</p>
+<p class="links"><a href="mailto:gthrash@uab.edu">Email</a> <a href="/cv.pdf">CV (PDF)</a> <a href="https://scholar.google.com/citations?user=FJ4ulF4AAAAJ" rel="me">Scholar</a> <a href="https://orcid.org/0009-0008-1061-8679" rel="me">ORCID</a> <a href="https://github.com/gthrash54" rel="me">GitHub</a></p>
 </div>
 <div class="cells" aria-hidden="true"><svg viewBox="0 0 560 480"><use href="/img/cajal-purkinje.svg#purkinje" width="560" height="480"/></svg></div>
 </header>
@@ -40,53 +40,25 @@ class: home
 </figure>
 ```
 
-::: intro
-I am a fourth-year medical student at the UAB Heersink School of Medicine. My published work is in neuromodulation for restless legs syndrome, neurosurgical outcomes, and equitable access to neurological care.
-:::
-
-## Research
-
-<!-- Each card: the dates, then the linked title, then the place. -->
+## Current Research {#research}
 
 :::: cards
 ::: card
-2026 – present
+Walker Lab, UAB Neurology
 
 [Intracranial recordings and adaptive deep brain stimulation](/research/#adaptive-dbs)
-
-Walker Lab, UAB Neurology • *Planned dissertation laboratory*
 :::
 
 ::: card
-2024 – present
-
-[Global neurosurgery and equitable care](/research/#equity)
-
-Global Neurosurgery Research Group, Mission:Brain Foundation
-:::
-
-::: card
-2023 – present
+Holland Clinical Research Lab, UAB Neurosurgery
 
 [Neuromodulation for restless legs syndrome and hypertension](/research/#neuromodulation)
-
-Holland Clinical Research Lab, UAB Neurosurgery
 :::
 
 ::: card
-2022 – 2023
+Mission:Brain Foundation
 
-[Ultraviolet B-induced immune suppression](/about/#experience)
-
-Immunology Research, UAB
-:::
-
-::: card
-2021 – 2022
-
-[Expression and kinetics of novel enzymes](/about/#experience)
-
-Enzyme Kinetics Research, Birmingham-Southern College
+[Global neurosurgery and access to care](/research/#equity)
 :::
 ::::
 
@@ -95,5 +67,21 @@ Enzyme Kinetics Research, Birmingham-Southern College
 <!-- pubs:compact Thrash.etal2026TherapeuticDeep thrash2026neures thrash2024clitri -->
 
 [All publications](/publications/)
+
+## Teaching & Mentorship {#teaching}
+
+:::: cards
+::: card
+UAB Heersink School of Medicine
+
+[Medical student tutoring and course support](/teaching/#medical-education)
+:::
+
+::: card
+Research mentorship
+
+[Study design, systematic reviews, and scientific writing](/teaching/#mentorship)
+:::
+::::
 
 <!-- writing:recent -->

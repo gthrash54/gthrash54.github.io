@@ -1,143 +1,69 @@
 ---
 title: Research
-description: Research by Garrett W. Thrash on intracranial recordings, including evoked resonant neural activity (ERNA), and adaptive deep brain stimulation; neuromodulation for restless legs syndrome and hypertension; neurosurgical outcomes; and equitable access to neurological care.
+description: Garrett W. Thrash studies evoked resonant neural activity (ERNA) and adaptive deep brain stimulation at UAB. His published work covers neuromodulation, neurosurgical outcomes, and access to care.
 nav: research
 ---
 
-## Intracranial Recordings and Adaptive DBS {#adaptive-dbs}
+## Adaptive Deep Brain Stimulation {#adaptive-dbs}
 
 ::: entry
 2026 – present
 
-**Walker Research Lab, UAB Neurology**\
-Dr. Harrison Walker\
-*Planned dissertation laboratory, Neuroengineering PhD*
+**Walker Lab, UAB Neurology**\
+Dr. Harrison Walker · Planned dissertation laboratory
+
+- Intraoperative recordings from the subthalamic nucleus
+- Signal processing and machine learning to characterize evoked resonant neural activity (ERNA)
+- Neural signals for adaptive deep brain stimulation (DBS) and brain–computer interfaces
 :::
 
-Machine-learning decoding of subthalamic nucleus recordings, including evoked resonant neural activity (ERNA), for adaptive deep brain stimulation and brain–computer interfaces.
+### DBS Software {#tools}
 
-## Neuromodulation for Restless Legs Syndrome and Hypertension {#neuromodulation}
+- [clean_dbs](https://github.com/gthrash54/clean_dbs) loads and cleans intraoperative recordings.
+- [preprocess_dbs](https://github.com/gthrash54/preprocess_dbs) prepares recordings for analysis in Python using MNE.
+- [analyze_dbs](https://github.com/gthrash54/analyze_dbs) measures evoked responses. In development.
+
+## Clinical Neuromodulation {#neuromodulation}
 
 ::: entry
 2023 – present
 
 **Holland Clinical Research Lab, UAB Neurosurgery**\
 Dr. Marshall Holland
+
+- Deep brain and spinal cord stimulation for restless legs syndrome
+- Clinical trials of neuromodulation for drug-resistant hypertension
 :::
 
-<!-- pubs:keys Thrash.etal2026TherapeuticDeep wang2026spicor thrash2026neures holland2025adaspi thrash2024clitri -->
+<!-- pubs:compact Thrash.etal2026TherapeuticDeep wang2026spicor -->
 
-## Neurosurgical Outcomes {#neurosurgery}
-
-<!-- pubs:keys Thrash.etal2026MultipedicleSinglepedicle thrash2025sterad kamath2025psyfun thrash2024pednon -->
-
-## Global Neurosurgery and Equitable Care {#equity}
+## Global Neurosurgery and Access to Care {#equity}
 
 ::: entry
 2024 – present
 
 **Global Neurosurgery Research Group, Mission:Brain Foundation**\
-Director (2024 – July 2026), Lead Advisor (July 2026 – present)
+Lead Advisor since July 2026 · Director, 2024 to July 2026
+
+- National and international policy on access to neurosurgical care
+- Role of nongovernmental organizations in global neurosurgery
 :::
 
-<!-- pubs:keys Sun.etal2026NeighborhoodSocioeconomic toussaint2026scorev feldman2026foralab dossantosrubio2025govpol sun2025assare -->
+<!-- pubs:compact toussaint2026scorev -->
 
-## Tools {#tools}
+## Neurosurgical Outcomes {#neurosurgery}
 
-::: entry
-2026
+- Single- versus multi-pedicle embolization for nonacute subdural hematoma
+- Treatment outcomes in children with cerebral vascular malformations
 
-**[clean_dbs](https://github.com/gthrash54/clean_dbs)**\
-Walker lab toolbox for loading and cleaning intraoperative DBS recordings\
-Python
-:::
+<!-- pubs:compact Thrash.etal2026MultipedicleSinglepedicle -->
 
-::: entry
-2026
+[All publications](/publications/)
 
-**[preprocess_dbs](https://github.com/gthrash54/preprocess_dbs)**\
-Preprocessing for the Walker lab's intraoperative DBS recordings, built on MNE\
-Python
-:::
+## Other Research Software {#research-software}
 
-::: entry
-2026
+- [DBS recording inventory](/projects/dbs-recording-inventory/) checks recording files and catalogs leads, contacts, and signals.
+- [NeuroEval](/projects/neuroeval/) tests whether a coding agent can recover a known neural signal from a flawed analysis pipeline.
+- [Evidence screening](/projects/ai-evidence-screening/) supports title and abstract screening for systematic and scoping reviews.
 
-**[analyze_dbs](https://github.com/gthrash54/analyze_dbs)**\
-Measurement of the Walker lab's DBS evoked responses (ERNA), in progress\
-Python
-:::
-
-## Agentic Engineering {#agentic}
-
-::: entry
-2026
-
-**[NeuroEval and biomedical research tools](/projects/neuroeval/)**\
-*Agentically engineered by me* • Python, NumPy, SciPy, pytest
-:::
-
-::: entry
-2026
-
-**[Personal AI infrastructure for research and medical education](/projects/ai-infrastructure/)**\
-*Agentically engineered by me* • Python, SQLite, systemd, Codex, Claude Code
-
-- Automated research paper filing in Obsidian and Dropbox with PubMed and arXiv metadata verification.
-- Built an isolated execution environment for autonomous research software development with restricted access and data integrity checks.
-:::
-
-::: entry
-11/2026 – 12/2026
-
-**[znote, Local AI Meeting Assistant](https://github.com/gthrash54/zoom-notetaker)**\
-*Agentically engineered by me.* Python, Whisper, Ollama, SQLite
-
-- Built an open-source tool that turns Zoom recordings and transcripts into Obsidian notes using a local language model.
-- Linked decisions, action items, and deadlines to transcript excerpts for verification. Developed 1,199 automated tests.
-- Automated Zoom recap filing across Obsidian and Dropbox using Outlook calendar events, with duplicate detection, automatic retries, and human review of ambiguous matches.
-:::
-
-::: entry
-12/2026
-
-**Policy Redline**\
-*Agentically engineered by me.* Python, Claude, XML, pytest
-
-- Developed a Claude skill that identifies policy changes affecting institutional bylaws and generates tracked Word revisions for human approval. Adopted by staff at the UAB Heersink School of Medicine.
-- Achieved 97.6% recall and 97.7% precision across 17 held-out evaluation cases.
-:::
-
-::: entry
-12/2026
-
-**[Neural Ridge](https://github.com/gthrash54/neural-ridge)**\
-*Agentically engineered by me.* Python, NumPy, Skia, FFmpeg
-
-- Developed a seamless 30-second 4K animated wallpaper visualizing 120 synthetic neural response traces, including stimulation artifacts and damped oscillations.
-:::
-
-::: entry
-12/2026
-
-**Carbon Calm**\
-*Agentically engineered by me.* Python, CIELAB, pytest
-
-- Developed five VS Code themes with automated validation of syntax highlighting, color separation, and minimum contrast ratios across 78 tests.
-:::
-
-::: entry
-2026
-
-**[DBS recording inventory and derivatives](/projects/dbs-recording-inventory/)**\
-*Agentically engineered by me* • Python
-:::
-
-::: entry
-2026
-
-**[AI-assisted evidence screening](/projects/ai-evidence-screening/)**\
-*Agentically engineered by me* • Python, Claude Code agents, Covidence
-:::
-
-[All publications, manuscripts under review, and posters](/publications/)
+*AI coding agents implemented these three tools under my direction.*

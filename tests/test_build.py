@@ -217,8 +217,10 @@ class PageTests(unittest.TestCase):
         nav = build.nav_html("about")
         self.assertIn('href="/about/" aria-current="page"', nav)
         self.assertEqual(re.findall(r'href="([^"]+)"', nav),
-                         ["/research/", "/publications/", "/writing/", "/about/", "/cv.pdf"])
+                         ["/research/", "/publications/", "/teaching/", "/writing/", "/about/"])
         self.assertIn('href="/publications/" aria-current="page">Publications', build.nav_html("publications"))
+        self.assertIn('href="/teaching/" aria-current="page">Teaching', build.nav_html("teaching"))
+        self.assertEqual(build.REDIRECTS["talks.html"][1]["teaching"], "/teaching/")
         self.assertEqual(build.nav_html("").count("aria-current"), 0)
 
     def test_no_publishing_thresholds(self):
@@ -280,14 +282,14 @@ def cp_entry(slug: str, added: str) -> build.cp.Entry:
 
 
 class HomeSectionTests(unittest.TestCase):
-    def test_empty_sections_say_coming_soon(self):
-        self.assertEqual(build.writing_recent([]), '<h2 id="writing">Writing</h2>\n<p>Coming soon.</p>')
+    def test_empty_writing_is_omitted_and_notebook_keeps_its_placeholder(self):
+        self.assertEqual(build.writing_recent([]), "")
         self.assertEqual(build.commonplace_recent(()), '<h2 id="commonplace">Commonplace</h2>\n<p>Coming soon.</p>')
 
     def test_writing_section_shows_the_three_newest(self):
         posts = [post(f"p{i}", f"2027-01-0{i}") for i in range(5, 0, -1)]            # newest first
         html = build.writing_recent(posts)
-        self.assertTrue(html.startswith('<h2 id="writing">Writing</h2>\n<div class="cards">'))
+        self.assertTrue(html.startswith('<h2 id="writing">Recent Writing</h2>\n<div class="cards">'))
         self.assertEqual([s for s in ("p5", "p4", "p3", "p2", "p1") if f"/writing/{s}/" in html], ["p5", "p4", "p3"])
         self.assertIn('<div class="card"><p>January 5, 2027</p><p><a href="/writing/p5/">p5</a></p>'
                       '<p>About p5.</p></div>', html)
@@ -303,10 +305,17 @@ class HomeSectionTests(unittest.TestCase):
 
 
 class WritingTests(unittest.TestCase):
-    def test_empty_writing_page_has_both_sections_coming_soon(self):
-        self.assertEqual(build.writing_index([]),
-                         '<h2 id="essays">Essays</h2>\n<p>Coming soon.</p>\n'
-                         '<h2 id="published-elsewhere">Published Elsewhere</h2>\n<p>Coming soon.</p>')
+    def test_writing_only_displays_populated_sections(self):
+        self.assertEqual(build.writing_index([]), "")
+        for piece, section in [
+            (post("essay", "2027-01-01"), "essays"),
+            (post("op-ed", "2027-02-01", "https://example.org/op-ed", "The Outlet"), "published-elsewhere"),
+        ]:
+            with self.subTest(section=section):
+                html = build.writing_index([piece])
+                self.assertEqual(re.findall(r'<h2 id="([^"]+)"', html), [section])
+                self.assertIn(build.post_card(piece), html)
+                self.assertNotIn("Coming soon.", html)
 
     def test_essays_and_pieces_elsewhere_are_listed_apart(self):
         posts = [post("newer", "2027-03-01"), post("op-ed", "2027-02-01", "https://example.org/op-ed", "The Outlet"),
@@ -644,10 +653,12 @@ class SiteBuildTests(unittest.TestCase):
         for token in ("\n<!-- pubs:compact ", "\n<!-- writing:recent -->\n",
                       "\nclass: home\n", "\nheading: false\n", "\njsonld: true\n"):
             self.assertIn(token, home)
-        self.assertLess(home.index("pubs:compact"), home.index("writing:recent"))
+        self.assertLess(home.index("pubs:compact"), home.index("/teaching/"))
+        self.assertLess(home.index("/teaching/"), home.index("writing:recent"))
+        self.assertIn('href="/cv.pdf"', home)
         self.assertNotIn("commonplace:recent", home)
 
-    def test_empty_preview_builds_the_structure_and_says_coming_soon(self):
+    def test_empty_preview_keeps_writing_out_of_home_and_builds_the_notebook(self):
         outputs, _ = self.build_site({}, preview=True)
         for path in ("writing/index.html", "commonplace/index.html", "commonplace/topics/signal-processing/index.html",
                      "commonplace/topics/statistics/index.html"):
@@ -656,12 +667,12 @@ class SiteBuildTests(unittest.TestCase):
         self.assertEqual(sorted(p for p in outputs if p.startswith(("commonplace/paths/", "writing/")) and
                                 p != "writing/index.html"), [])
         writing = outputs["writing/index.html"]
-        self.assertEqual(writing.count("<p>Coming soon.</p>"), 2)
+        self.assertNotIn("Coming soon.", writing)
         self.assertEqual(outputs["commonplace/index.html"].count("<p>Coming soon.</p>"), 2)   # one per topic
         self.assertIn("<p>Coming soon.</p>", outputs["commonplace/topics/statistics/index.html"])
         home = outputs["index.html"]
         self.assertIn('<body class="home">', home)
-        self.assertIn('<h2 id="writing">Writing</h2>\n<p>Coming soon.</p>', home)
+        self.assertNotIn('id="writing"', home)
         self.assertNotIn('id="commonplace"', home)
         for page in ("index.html", "research/index.html", "writing/index.html", "commonplace/index.html"):
             self.assertIn('<a href="/publications/"', outputs[page])
