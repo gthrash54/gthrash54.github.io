@@ -142,6 +142,12 @@ Uppalapati SC\*, **Thrash GW**, Razi R, Bowers C, Holland MT. Subdural empyema a
 :::
 
 ::: entry
+Aug 16, 2025
+
+Kamath A, **Thrash GW**, Rocque BG, McRae EM. [Psychological functioning in children with hydrocephalus: a scoping review](https://drive.google.com/file/d/1T9FWlVVlImwNX_TmiB1_oTpEzUKmxWtH/view?usp=sharing). Alabama Academy of Neurology Annual Conference, Mountain Brook, AL. Presenting author: A. Kamath.
+:::
+
+::: entry
 Jun 2025
 
 **Thrash GW**, Wang E, Roberts AC, Sun Y, Walker HC, Shirvalkar P, Holland MT. SCS of RLS: a single-center retrospective survey. Neural Interfaces, Arlington, VA.
